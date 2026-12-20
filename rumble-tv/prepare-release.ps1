@@ -7,17 +7,21 @@ $version = [regex]::Match($properties, '(?m)^version\s*=\s*(\S+)').Groups[1].Val
 if (!$version) { throw 'Missing TV version' }
 $catalogPath = Join-Path $PSScriptRoot 'patches-list.json'
 $catalog = Get-Content $catalogPath -Raw | ConvertFrom-Json
-if ($catalog.version -ne $version -or $catalog.patches.Count -ne 10) {
-    throw 'Build generatePatchesList for the current ten-patch TV bundle first'
+if ($catalog.version -ne $version -or $catalog.patches.Count -ne 11) {
+    throw 'Build generatePatchesList for the current eleven-patch TV bundle first'
 }
 foreach ($patch in $catalog.patches) {
     if ($patch.compatiblePackages.Count -ne 1 -or
         $patch.compatiblePackages[0].packageName -ne 'com.rumble.battles' -or
         $patch.compatiblePackages[0].targets.Count -ne 1 -or
-        $patch.compatiblePackages[0].targets[0].version -ne '2.12.1') {
+        $patch.compatiblePackages[0].targets[0].version -ne '2.12.1' -or
+        !$patch.compatiblePackages[0].targets[0].versionCodes -or
+        @($patch.compatiblePackages[0].targets[0].versionCodes.PSObject.Properties.Value | Where-Object { $_ -ne 10202 }).Count -ne 0) {
         throw "Unexpected target in $($patch.name)"
     }
 }
+$fill = @($catalog.patches | Where-Object name -eq 'Fill screen')
+if ($fill.Count -ne 1 -or $fill[0].default) { throw 'Fill screen must be optional and unselected by default' }
 $bundleName = "patches-$version.mpp"
 $bundlePath = Join-Path $PSScriptRoot "patches/build/libs/$bundleName"
 if (!(Test-Path -LiteralPath $bundlePath)) { throw 'Build the current MPP first' }

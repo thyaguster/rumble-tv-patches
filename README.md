@@ -6,6 +6,9 @@
 This source distributes the TV patch bundle. If no version appears, enable
 prerelease versions for this source or import the release's `.mpp` manually.
 
+Upstream maintainers can find the exact TV targets, defaults and validation
+guidance in [TV integration notes](rumble-tv/PORTING.md).
+
 This fork contains an **AI-assisted adaptation of selected Lurk patch behavior for
 Rumble Android TV 2.12.1 (build 10202)**, package `com.rumble.battles`.
 The TV implementation was prepared with OpenAI Codex using TV-specific targets

@@ -6,7 +6,8 @@ implementation. Keep tested defaults and package targets unchanged unless asked.
 Maintain the AI-assistance disclosure and upstream attribution in both READMEs.
 
 For changes confined here, run `gradlew.bat buildAndroid` (or `bash gradlew
-buildAndroid`) from this directory and `test-home-filters.ps1`. Upstream
+buildAndroid`) from this directory, `test-home-filters.ps1` and
+`test-video-scaling.ps1`. Upstream
 `bin/test-host` and mobile expected-hooks/fixture generators do not exercise this
 standalone TV bundle. Test Android injection separately against the supported TV
 APKM. Never commit APKs, signing keys, emulator data or decompiled app code.

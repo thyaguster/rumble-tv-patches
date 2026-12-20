@@ -24,7 +24,7 @@ internal val rumbleTv = Compatibility(
     apkFileType = ApkFileType.APKM,
     appIconColor = 0x84C840,
     formFactor = FormFactor.TV,
-    targets = listOf(AppTarget(version = "2.12.1")),
+    targets = listOf(AppTarget(version = "2.12.1", versionCode = 10202)),
 )
 
 internal fun target(type: String, name: String, returns: String, vararg params: String) = Fingerprint(
