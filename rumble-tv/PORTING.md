@@ -39,6 +39,7 @@ and instruction/reference checks.
 | Home sections | `patches/Home.kt` | `HomeLayoutData.a()` before UI/domain mapping; `HomeSectionDto.f()` kind and `k()` title. |
 | Fill screen | `patches/Scaling.kt` | **`Od/x.onMeasure(II)V`**, a custom `SurfaceView`. Its `ResizeMode` field is `i`; enum fields `d`/`e` are FIT/ZOOM. Mobile's `AspectRatioFrameLayout` is not the TV rendering target. |
 | Hide related-video row | `patches/PlayerUi.kt` | Row-only `player/e.Z1:LKd/a;` read in `TvControlsViewKt$TvControlsView$lambda$42$$inlined$ConstraintLayout$5.invoke`, plus two presence/focus reads in TV controls `d.invoke`. |
+| TV patch settings | `patches/Settings.kt` | SettingsHeadersSupportFragmentV4 view creation/resume, the settings header key interceptor `C3/b.d(KeyEvent)Z`, and a private framework Activity declared only when selected. |
 
 Source paths in the table are relative to
 `patches/src/main/kotlin/local/rumbletv/`.
@@ -75,13 +76,29 @@ Source paths in the table are relative to
 
 ## Settings and defaults differ from mobile
 
-The TV adaptation uses patch-time options and existing TV menus. It does not
-inject the mobile Lurk settings screen. Its defaults preserve the earlier TV
+The TV adaptation uses patch-time defaults, existing TV menus and an optional
+framework settings Activity. It does not inject the mobile Lurk settings screen.
+Its defaults preserve the earlier TV
 builds: 1080p starting quality, remembered speed, local resume, autoplay off only
 when no choice is stored, 30-second remote seeking, hidden local search history,
 and Home filters. **Fill screen and Hide related-video row are unselected by
-default**. Cropping and removing a remote navigation destination are opt-in.
+default**. TV patch settings is also unselected by default. Cropping and removing
+a remote navigation destination are opt-in.
 Hiding the row does not hide the next-video countdown overlay or disable autoplay.
+
+`RuntimeSettings` uses a separate `rumble_tv_patch_settings` preference file.
+The common extension initializes it from Application.onCreate. Each selected
+feature fills its own capability/default bridge. The Activity shows controls
+only for installed quality, skip, Fill screen and related-row hooks. Stored
+choices are read only if the settings patch is included; otherwise patch-time
+defaults apply. Reset clears this file, not native preferences, speed or resume.
+Quality Auto passes through the original resolution/adaptive values. This shared
+dependency means quality and skip patches now need the extension even if selected
+without the speed patch.
+The entry gets the owning Activity through a typed Fragment.getActivity bridge,
+so it stays in Rumble's task. The settings Activity handles legacy Back and uses
+a guarded API-33 callback on newer Android versions. Keep that guard/nested helper
+when targeting older TV devices; current runtime checks use Android 16.
 
 If integrating these features into upstream, use upstream's settings/default
 conventions and expose the difference clearly. The standalone build is useful
@@ -90,7 +107,8 @@ for users who want only the TV target, without the mobile bundle's dependencies.
 ## Validation to retain when integrating
 
 1. Build the TV project and run `test-home-filters.ps1` plus
-   `test-video-scaling.ps1` and `test-player-ui.ps1`. These use production Java logic with fixture DTO/enum
+   `test-video-scaling.ps1`, `test-player-ui.ps1` and `test-runtime-settings.ps1`.
+   These use production Java logic with fixture DTO/enum
    bridges; the scaling check also supplies minimal Android context fixtures.
 2. Patch the complete TV APKM with fingerprint validation. Check both the normal
    selection and individual patches with `--exclusive`. Both UI options must
@@ -106,6 +124,11 @@ for users who want only the TV target, without the mobile bundle's dependencies.
    remote Down/Up presses and player menus, and test autoplay enabled as well as
    disabled. Named playlists have host coverage; verify real named playlists on
    a TV/account before claiming that end-to-end path is tested.
+7. For TV settings, test D-pad entry/return, first-header Up and button Left,
+   saved-choice focus, force-stop persistence, reset and actual playback effects.
+   Validate settings-only and default builds so absent features are not exposed
+   and omitting settings leaves patch-time defaults intact. The Activity must
+   remain non-exported and outside the app launcher.
 
 Recorded emulator checks cover Android 16 with ARM64 translation. The baseline
 is under user testing on a Shield; this is not evidence for every TV, Android

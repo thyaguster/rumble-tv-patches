@@ -2,6 +2,7 @@ package local.rumbletv.patches
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.*
+import app.morphe.patcher.util.returnEarly
 import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.Opcode
@@ -40,6 +41,7 @@ val hideRelatedVideoRow = patch(
     compatibleWith(rumbleTv)
     dependsOn(extensionPatch)
     execute {
+        target(RUNTIME, "relatedAvailable", "Z").returnEarly(true)
         val typeField = classDefBy(PLAYLIST).fields.single { it.name == "e" && it.type == PLAYLIST_TYPE }
         target(PLAYER_UI, "playlistType", "Ljava/lang/Enum;", OBJECT).addInstructions(0, """
             check-cast p0, $PLAYLIST

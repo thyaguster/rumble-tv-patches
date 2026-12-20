@@ -3,6 +3,7 @@ package local.rumbletv.patches
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.*
+import app.morphe.patcher.util.returnEarly
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -49,6 +50,7 @@ val remoteSkipInterval = patch(
         "Applies only where the original player allows seeking.",
 ) {
     compatibleWith(rumbleTv)
+    dependsOn(extensionPatch)
     val seconds by stringOption(
         key = "seconds", default = "30", title = "Seconds per press", required = true,
         description = "The original TV remote skips 10 seconds.",
@@ -56,13 +58,16 @@ val remoteSkipInterval = patch(
             "30 seconds" to "30", "60 seconds" to "60"),
     ) { it in setOf("5", "10", "15", "30", "60") }
     execute {
+        target(RUNTIME, "skipAvailable", "Z").returnEarly(true)
+        target(RUNTIME, "defaultSkipSeconds", "I").returnEarly(seconds!!.toInt())
         val handler = target("Lcom/rumble/videoplayer/presentation/internal/controlViews/d;", "invoke", OBJECT, OBJECT)
         val skips = handler.implementation!!.instructions.mapIndexedNotNull { index, instruction ->
             if ((instruction as? NarrowLiteralInstruction)?.narrowLiteral == 10000) index else null
         }
         check(skips.size == 1) { "Expected one shared TV remote seek interval" }
         val register = (handler.implementation!!.instructions[skips.single()] as OneRegisterInstruction).registerA
-        handler.replaceInstruction(skips.single(), "const v$register, ${seconds!!.toInt() * 1000}")
+        handler.replaceInstruction(skips.single(), "invoke-static {}, $RUNTIME->skipMillis()I")
+        handler.addInstructions(skips.single() + 1, "move-result v$register")
     }
 }
 

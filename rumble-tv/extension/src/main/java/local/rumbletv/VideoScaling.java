@@ -30,6 +30,7 @@ public final class VideoScaling {
     }
 
     public static Object resizeMode(View view, int width, int height, Object current) {
+        if (!RuntimeSettings.fillScreenEnabled()) return current;
         boolean fit = current instanceof Enum && "FIT".equals(((Enum<?>) current).name());
         if (!shouldFill(width, height, fit, inPictureInPicture(view.getContext()))) return current;
         Object zoom = zoomMode();

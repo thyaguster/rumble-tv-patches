@@ -11,11 +11,16 @@ internal const val PLAYER = "Lcom/rumble/videoplayer/player/e;"
 internal const val VIDEO = "LHd/g;"
 internal const val SPEED = "Lcom/rumble/videoplayer/player/config/PlaybackSpeed;"
 internal const val EXTENSION = "Llocal/rumbletv/PlaybackPreferences;"
+internal const val RUNTIME = "Llocal/rumbletv/RuntimeSettings;"
 internal const val OBJECT = "Ljava/lang/Object;"
 internal const val UNIT = "Lkotlin/Unit;->a:Lkotlin/Unit;"
 
 internal val extensionPatch = patch {
     extendWith("extensions/rumble-tv.dex")
+    execute {
+        target("Lcom/rumble/battles/AndroidTvApplication;", "onCreate", "V").addInstructions(0,
+            "invoke-static/range { p0 .. p0 }, $RUNTIME->initialize(Landroid/content/Context;)V")
+    }
 }
 
 internal val rumbleTv = Compatibility(

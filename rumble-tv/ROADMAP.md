@@ -1,9 +1,10 @@
 # TV port coverage and priorities
 
-This compares TV release **1.1.0-dev.5** for **2.12.1 / 10202** with the inherited
+This compares TV release **1.1.0-dev.6** for **2.12.1 / 10202** with the inherited
 upstream **Rumble 3.26.0 snapshot (45 patches)**. It is not a claim that upstream
-has no newer features. The fork contains 12 TV patches, with the original ten
-selected by default; Fill screen and Hide related-video row are opt-in.
+has no newer features. The fork contains 13 TV patches, with the original ten
+selected by default; Fill screen, Hide related-video row and TV patch settings
+are opt-in.
 
 Statuses describe behavior, not a line-by-line port. The TV app has different
 methods, controls and layouts. Keep the AI-assistance disclosure, upstream credit
@@ -16,22 +17,23 @@ work, favor everyday TV usefulness, remote usability and a clear testable benefi
 Verify native TV behavior before duplicating a mobile patch. A proposed priority
 does not promise a release date or establish that a feature is feasible.
 
-1. **Remote-friendly TV settings.** The current bundle uses patch-time options.
-   A TV settings surface would let users change options without repatching and
-   support features such as a session sleep timer. It is infrastructure rather
-   than one of the 45 public upstream feature entries.
-2. **Sleep timer.** Make it easy to start, inspect and cancel with the remote.
-3. **Stream retry/recovery.** Assess native retry first; improve recovery only
+The first TV settings surface is now implemented for quality, skip interval,
+Fill screen and the related-video row. It is infrastructure rather than one of
+the 45 public upstream entries. Extend it alongside new features; Home/privacy
+options remain patch-time. The next work is:
+
+1. **Sleep timer.** Make it easy to start, inspect and cancel with the remote.
+2. **Stream retry/recovery.** Assess native retry first; improve recovery only
    where it adds value, preserving playback position where possible.
-4. **Complete Shorts filtering.** Home is covered; assess search, channels and
+3. **Complete Shorts filtering.** Home is covered; assess search, channels and
    other video lists while preserving normal video results.
-5. **Video statistics.** Useful when diagnosing buffering, quality and decoding
+4. **Video statistics.** Useful when diagnosing buffering, quality and decoding
    problems on a Shield.
-6. **Startup destination.** Adapt to TV destinations rather than copying the
+5. **Startup destination.** Adapt to TV destinations rather than copying the
    mobile navigation tabs.
-7. **Unplayable-content and upsell filters.** Assess which cards/prompts actually
+6. **Unplayable-content and upsell filters.** Assess which cards/prompts actually
    appear in the TV build, then offer optional cleanup.
-8. **Paused-screen behavior.** Confirm whether the native app already keeps the
+7. **Paused-screen behavior.** Confirm whether the native app already keeps the
    screen awake before implementing a change.
 
 Chat features depend on confirming a usable TV chat surface. Touch/foldable

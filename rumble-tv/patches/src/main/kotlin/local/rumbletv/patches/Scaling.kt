@@ -2,6 +2,7 @@ package local.rumbletv.patches
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.*
+import app.morphe.patcher.util.returnEarly
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
@@ -20,6 +21,7 @@ val fillScreen = patch(
     compatibleWith(rumbleTv)
     dependsOn(extensionPatch)
     execute {
+        target(RUNTIME, "fillAvailable", "Z").returnEarly(true)
         // The TV player uses its own SurfaceView rather than mobile's Media3
         // AspectRatioFrameLayout. onMeasure has already replaced p1/p2 with
         // viewport pixel dimensions before it reads the ResizeMode enum.

@@ -8,6 +8,7 @@ if (!$source.Contains($bridge)) { throw 'Unexpected playlist bridge; review the 
 $source = $source.Replace($bridge,
     'public static Enum<?> playlistType(Object playlist) { return ((FixturePlaylist) playlist).kind; }')
 [IO.File]::WriteAllText("$testDir/local/rumbletv/PlayerUi.java", $source)
+[IO.File]::WriteAllText("$testDir/local/rumbletv/RuntimeSettings.java", 'package local.rumbletv; public final class RuntimeSettings { public static boolean hide=true; public static boolean hideRelatedEnabled() { return hide; } }')
 $fixture = @'
 package local.rumbletv;
 import java.util.List;
@@ -46,6 +47,8 @@ public class PlayerUiTest {
         if (!queue.equals(Arrays.asList("first", "next"))) throw new AssertionError("Queue was modified");
         FixturePlaylist empty = new FixturePlaylist(FixturePlaylist.Kind.PlayList, Collections.emptyList());
         same(empty, PlayerUi.visiblePlaylist(empty));
+        RuntimeSettings.hide=false;
+        same(related, PlayerUi.visiblePlaylist(related));
         System.out.println("Player UI assertions passed: related hidden, named/unknown/null kinds preserved, queue identity and enum names retained.");
     }
 }
@@ -54,7 +57,7 @@ public class PlayerUiTest {
 $jdk = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin' } else {
     Split-Path (Get-Command javac -ErrorAction Stop).Source
 }
-& "$jdk/javac.exe" -d $testDir "$testDir/local/rumbletv/PlayerUi.java" "$testDir/local/rumbletv/FixturePlaylist.java" "$testDir/PlayerUiTest.java"
+& "$jdk/javac.exe" -d $testDir "$testDir/local/rumbletv/PlayerUi.java" "$testDir/local/rumbletv/RuntimeSettings.java" "$testDir/local/rumbletv/FixturePlaylist.java" "$testDir/PlayerUiTest.java"
 if ($LASTEXITCODE -ne 0) { throw 'Player UI test compilation failed' }
 & "$jdk/java.exe" -cp $testDir PlayerUiTest
 if ($LASTEXITCODE -ne 0) { throw 'Player UI assertions failed' }

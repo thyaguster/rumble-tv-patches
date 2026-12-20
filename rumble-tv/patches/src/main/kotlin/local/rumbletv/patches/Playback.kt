@@ -19,6 +19,7 @@ val defaultVideoQuality = patch(
         "Manual quality changes still work. Choose Auto to keep adaptive selection.",
 ) {
     compatibleWith(rumbleTv)
+    dependsOn(extensionPatch)
     val height by stringOption(
         key = "height", default = "1080", title = "Starting quality",
         description = "Video height in pixels; 0 keeps the app's Auto selection.", required = true,
@@ -27,19 +28,22 @@ val defaultVideoQuality = patch(
     ) { it in setOf("0", "2160", "1440", "1080", "720", "480", "360") }
     execute {
         val method = target(PLAYER, "A", "V", VIDEO)
-        val selected = height!!.toInt()
-        if (selected != 0) {
+        target(RUNTIME, "qualityAvailable", "Z").returnEarly(true)
+        target(RUNTIME, "defaultQualityHeight", "I").returnEarly(height!!.toInt())
             val resolution = method.referenceIndices {
                 it is FieldReference && it.definingClass == VIDEO && it.name == "X" && it.type == "I"
             }.single()
             val adaptive = method.referenceIndices {
                 it is FieldReference && it.definingClass == VIDEO && it.name == "j0" && it.type == "Z"
             }.single()
-            listOf(resolution to selected, adaptive to 0).sortedByDescending { it.first }.forEach { (index, value) ->
+            listOf(resolution to "startingHeight(I)I", adaptive to "adaptiveQuality(Z)Z")
+                .sortedByDescending { it.first }.forEach { (index, hook) ->
                 val register = (method.implementation!!.instructions[index] as OneRegisterInstruction).registerA
-                method.replaceInstruction(index, "const/16 v$register, $value")
+                method.addInstructionsAtControlFlowLabel(index + 1, """
+                    invoke-static/range { v$register .. v$register }, $RUNTIME->$hook
+                    move-result v$register
+                """)
             }
-        }
     }
 }
 

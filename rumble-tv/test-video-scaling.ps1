@@ -1,6 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $testDir = Join-Path $PSScriptRoot 'build/video-scaling-test'
 $fixtures = @{
+    'local/rumbletv/RuntimeSettings.java' = 'package local.rumbletv; public final class RuntimeSettings { public static boolean fill=true; public static boolean fillScreenEnabled() { return fill; } }'
     'android/content/Context.java' = 'package android.content; public class Context {}'
     'android/content/ContextWrapper.java' = 'package android.content; public class ContextWrapper extends Context { private final Context base; public ContextWrapper(Context base) { this.base=base; } public Context getBaseContext() { return base; } }'
     'android/app/Activity.java' = 'package android.app; public class Activity extends android.content.ContextWrapper { public boolean pip; public int checks; public Activity(boolean pip) { super(null); this.pip=pip; } public boolean isInPictureInPictureMode() { checks++; return pip; } }'
@@ -60,6 +61,8 @@ public class VideoScalingTest {
             @Override public Context getBaseContext() { return this; }
         };
         same(FakeMode.ZOOM, mode(cycle, 1280, 720, FakeMode.FIT));
+        RuntimeSettings.fill=false;
+        same(FakeMode.FIT, mode(plain, 1280, 720, FakeMode.FIT));
         System.out.println("Video scaling assertions passed: orientation, dimensions, existing modes, PiP, wrapped contexts and SDK guard.");
     }
 }

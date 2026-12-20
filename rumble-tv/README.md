@@ -2,7 +2,7 @@
 
 Unofficial **AI-assisted adaptation of selected Lurk patch behavior for Rumble
 Android TV 2.12.1 (build 10202)**, package `com.rumble.battles`.
-Compatible with Morphe. Current TV bundle: **1.1.0-dev.5**, experimental.
+Compatible with Morphe. Current TV bundle: **1.1.0-dev.6**, experimental.
 
 For upstream maintainers: [TV targets and integration notes](PORTING.md).
 For users and contributors: [port coverage and priorities](ROADMAP.md).
@@ -36,14 +36,37 @@ code are distributed here.
 | Hide Home sections | Hides rows by kind or exact title, ignoring case. Defaults to Shorts. Options accept comma-separated kinds/titles; empty options keep all rows. |
 | Fill screen | Optional, unselected by default. Uses the TV surface's existing zoom mode in landscape, cropping the edges. Preserves portrait layouts, PiP and existing non-Fit modes. |
 | Hide related-video row | Optional, unselected by default. Hides the player's Up Next thumbnail row and skips its remote focus target. Keeps named playlists, search and the underlying autoplay queue; the next-video countdown overlay remains. |
+| TV patch settings | Optional, unselected by default. Adds a remote-friendly settings screen at the top of the native Settings sidebar. Configures installed quality, remote skip, Fill screen and related-row patches on this device. |
 
-Each public patch can be selected independently. Options are chosen when patching;
-this adaptation does not include Lurk's mobile settings screen. Its defaults and
+Each public patch can be selected independently. Patch-time options remain the
+defaults; the optional TV settings screen can override four playback options.
+This adaptation does not include Lurk's mobile settings screen. Its defaults and
 supported features differ from upstream.
 
 The default selection remains the earlier ten patches. Enable **Fill screen**
-or **Hide related-video row** explicitly when patching. Compatibility requires version
+or **Hide related-video row** explicitly when patching. **TV patch settings** is
+also opt-in. Compatibility requires version
 2.12.1 **and build 10202**, since the mobile app shares the package name.
+
+## Change playback options on your TV
+
+Include **TV patch settings** when patching, then open **Settings → TV patch
+settings** in Rumble. The entry is at the top of the Settings sidebar. Use the
+remote's D-pad and OK to change starting quality, skip interval, Fill screen or
+the related-video row. Back returns to Rumble. Choice dialogs focus the saved value.
+
+Only controls whose patches are included appear. Include **Fill screen** and
+**Hide related-video row** too if you want to toggle them on the TV. Explicitly
+including either patch starts it On, preserving its previous behavior; turn it
+Off in TV settings if desired. The normal ten-patch default selection is unchanged.
+
+Choices persist locally across restarts and same-key updates. Reopen playback
+after changing options; starting quality is applied when the next video starts.
+**Restore patch defaults** clears only these four runtime choices. It preserves
+the separately saved playback speed, native app settings and local resume data.
+If the TV settings patch is omitted, patch-time defaults apply and saved runtime
+overrides are ignored. Home filters, privacy choices and other options remain
+patch-time settings for now.
 
 ## Build and use
 
@@ -60,7 +83,7 @@ From this directory:
 ```
 
 On Linux/macOS, use `bash ./gradlew buildAndroid --console=plain`.
-The output is `patches/build/libs/patches-1.1.0-dev.5.mpp`.
+The output is `patches/build/libs/patches-1.1.0-dev.6.mpp`.
 Import it as a local source in Morphe, or add the GitHub source `thyaguster/rumble-tv-patches` (enable prereleases if needed), then select the original TV APKM.
 Use this bundle on its own rather than combining it with mobile Rumble patches
 or an earlier TV bundle.
@@ -69,7 +92,7 @@ Example with Morphe Desktop's CLI, substituting paths to your files:
 
 ```powershell
 java -jar MORPHE_DESKTOP.jar patch ORIGINAL.apkm `
-  -p patches/build/libs/patches-1.1.0-dev.5.mpp `
+  -p patches/build/libs/patches-1.1.0-dev.6.mpp `
   -o RUMBLE_TV_PATCHED.apk --validate
 ```
 
@@ -84,17 +107,20 @@ Experimental; the TV baseline is under user testing on a Shield. Runtime checks
 used an isolated Android 16 emulator with ARM64 translation. They do not establish
 that every feature works on every TV.
 
-- Gradle build and Android API check passed. Fingerprint validation covered the default ten, each optional patch independently, and both options together (twelve patches).
+- Gradle build and Android API check passed. Fingerprint validation covers the default ten, all thirteen, and settings/quality/skip selected independently.
 - APK signature/alignment verified locally; each new Home filter also applied independently.
 - Verified Home loading, online search and video playback. Observed a real Boosted card disappear while adjacent ordinary videos remained.
 - A sections-only build hiding `Editor Picks` opened on Sports instead.
 - Verified update and rollback without uninstalling. Earlier rounds checked autoplay defaults, a 30-second seek step, speed persistence and local resume.
 - Filter tests cover empty/null lists, immutable inputs, ordering, promoted videos, section kinds and exact case-insensitive title matching.
 - Related-row emulator checks verified the same video before/after, repeated remote navigation, native Settings and autoplay advancing to another video at the end. Default-selection reinstall restored the row without clearing data.
+- TV settings checks verified D-pad entry, saved-choice focus, force-stop/update persistence, reset, and Back returning to Rumble. A saved 720p preference appeared in the native quality menu; a saved 10-second step moved paused playback from 0:29 to 0:39. A selective build hid controls for absent patches, and reinstalling dev.5 restored its native Settings page.
 
 Run the host checks with PowerShell and JDK 21+: `./test-home-filters.ps1` and
 `./test-video-scaling.ps1`.
 Run `./test-player-ui.ps1` for the related-row policy and queue-preservation checks.
+Run `./test-runtime-settings.ps1` for preference defaults, opt-in isolation,
+stored/invalid values, Auto passthrough and reset behavior.
 They run the production filtering loops with fixture implementations of the
 DTO/configuration bridges; they do not verify Android bytecode injection.
 The scaling tests supply minimal Android context fixtures and a fixture ZOOM
@@ -117,7 +143,7 @@ AI assistance does not imply review or endorsement by upstream maintainers.
 
 Keep the tested APK and its signing key outside Git. Bump this subproject's
 version, update `RELEASE_NOTES.md`, and run `buildAndroid generatePatchesList`
-followed by all three host test scripts. Run `prepare-release.ps1 -OutputDirectory
+followed by all four host test scripts. Run `prepare-release.ps1 -OutputDirectory
 ABSOLUTE_OUTPUT_PATH` to validate the catalog and generate the root source
 metadata plus release assets. Do not edit the generated catalogs by hand.
 

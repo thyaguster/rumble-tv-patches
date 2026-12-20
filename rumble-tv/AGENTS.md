@@ -11,7 +11,7 @@ checking for native support before duplicating a mobile feature.
 
 For changes confined here, run `gradlew.bat buildAndroid` (or `bash gradlew
 buildAndroid`) from this directory, `test-home-filters.ps1` and
-`test-video-scaling.ps1` and `test-player-ui.ps1`. Upstream
+`test-video-scaling.ps1`, `test-player-ui.ps1` and `test-runtime-settings.ps1`. Upstream
 `bin/test-host` and mobile expected-hooks/fixture generators do not exercise this
 standalone TV bundle. Test Android injection separately against the supported TV
 APKM. Never commit APKs, signing keys, emulator data or decompiled app code.
