@@ -7,8 +7,8 @@ $version = [regex]::Match($properties, '(?m)^version\s*=\s*(\S+)').Groups[1].Val
 if (!$version) { throw 'Missing TV version' }
 $catalogPath = Join-Path $PSScriptRoot 'patches-list.json'
 $catalog = Get-Content $catalogPath -Raw | ConvertFrom-Json
-if ($catalog.version -ne $version -or $catalog.patches.Count -ne 11) {
-    throw 'Build generatePatchesList for the current eleven-patch TV bundle first'
+if ($catalog.version -ne $version -or $catalog.patches.Count -ne 12) {
+    throw 'Build generatePatchesList for the current twelve-patch TV bundle first'
 }
 foreach ($patch in $catalog.patches) {
     if ($patch.compatiblePackages.Count -ne 1 -or
@@ -20,8 +20,12 @@ foreach ($patch in $catalog.patches) {
         throw "Unexpected target in $($patch.name)"
     }
 }
-$fill = @($catalog.patches | Where-Object name -eq 'Fill screen')
-if ($fill.Count -ne 1 -or $fill[0].default) { throw 'Fill screen must be optional and unselected by default' }
+foreach ($optionalName in @('Fill screen', 'Hide related-video row')) {
+    $optional = @($catalog.patches | Where-Object name -eq $optionalName)
+    if ($optional.Count -ne 1 -or $optional[0].default) {
+        throw "$optionalName must be optional and unselected by default"
+    }
+}
 $bundleName = "patches-$version.mpp"
 $bundlePath = Join-Path $PSScriptRoot "patches/build/libs/$bundleName"
 if (!(Test-Path -LiteralPath $bundlePath)) { throw 'Build the current MPP first' }

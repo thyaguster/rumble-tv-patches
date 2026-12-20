@@ -38,6 +38,7 @@ and instruction/reference checks.
 | Promoted Home cards | `patches/Home.kt` | Initial `HomeSectionDto.l()` and the video-only deserialized list in `HomeRepositoryImpl$claimHomeSection$2.invokeSuspend`. |
 | Home sections | `patches/Home.kt` | `HomeLayoutData.a()` before UI/domain mapping; `HomeSectionDto.f()` kind and `k()` title. |
 | Fill screen | `patches/Scaling.kt` | **`Od/x.onMeasure(II)V`**, a custom `SurfaceView`. Its `ResizeMode` field is `i`; enum fields `d`/`e` are FIT/ZOOM. Mobile's `AspectRatioFrameLayout` is not the TV rendering target. |
+| Hide related-video row | `patches/PlayerUi.kt` | Row-only `player/e.Z1:LKd/a;` read in `TvControlsViewKt$TvControlsView$lambda$42$$inlined$ConstraintLayout$5.invoke`, plus two presence/focus reads in TV controls `d.invoke`. |
 
 Source paths in the table are relative to
 `patches/src/main/kotlin/local/rumbletv/`.
@@ -65,6 +66,12 @@ Source paths in the table are relative to
   Activity contexts for PiP on API 26+ and preserves unknown/non-FIT modes.
 - The 15000 ms player progress timer is not the remote seek interval. The remote
   patch changes the separate 10000 ms constant in the TV controls handler.
+- The player's `Z1` field is its queue, not merely a rendering list. The related
+  row patch filters a local read immediately before Compose's existing null-row
+  branch. It leaves the player field, earlier countdown read and finished-state
+  coroutine untouched. Filter both TV remote presence reads too, so DPAD_DOWN
+  cannot request focus on the hidden row. `PlayerUi` hides only the `UpNext` enum
+  name; named `PlayList` and unknown types retain their original object identity.
 
 ## Settings and defaults differ from mobile
 
@@ -72,7 +79,9 @@ The TV adaptation uses patch-time options and existing TV menus. It does not
 inject the mobile Lurk settings screen. Its defaults preserve the earlier TV
 builds: 1080p starting quality, remembered speed, local resume, autoplay off only
 when no choice is stored, 30-second remote seeking, hidden local search history,
-and Home filters. **Fill screen is unselected by default** because it crops video.
+and Home filters. **Fill screen and Hide related-video row are unselected by
+default**. Cropping and removing a remote navigation destination are opt-in.
+Hiding the row does not hide the next-video countdown overlay or disable autoplay.
 
 If integrating these features into upstream, use upstream's settings/default
 conventions and expose the difference clearly. The standalone build is useful
@@ -81,11 +90,11 @@ for users who want only the TV target, without the mobile bundle's dependencies.
 ## Validation to retain when integrating
 
 1. Build the TV project and run `test-home-filters.ps1` plus
-   `test-video-scaling.ps1`. These use production Java logic with fixture DTO/enum
+   `test-video-scaling.ps1` and `test-player-ui.ps1`. These use production Java logic with fixture DTO/enum
    bridges; the scaling check also supplies minimal Android context fixtures.
 2. Patch the complete TV APKM with fingerprint validation. Check both the normal
-   selection and individual patches with `--exclusive`. Fill screen must remain
-   absent from the default selection and apply when explicitly enabled.
+   selection and individual patches with `--exclusive`. Both UI options must
+   remain absent from the default selection and apply when explicitly enabled.
 3. Inspect the emitted DEX bridges and hook registers, then run on ART. Host tests
    do not establish that an injected method or enum descriptor is valid.
 4. Compare FIT and ZOOM playback on the same non-16:9 video. Verify portrait
@@ -93,6 +102,10 @@ for users who want only the TV target, without the mobile bundle's dependencies.
    remote focus. PiP guard logic has host coverage; real TV PiP needs device tests.
 5. Test Home's initial/deferred content, online search, speed persistence, resume,
    remote seeking, and reinstalling the previous same-key APK without clearing data.
+6. For the related row, compare the same video before/after, exercise repeated
+   remote Down/Up presses and player menus, and test autoplay enabled as well as
+   disabled. Named playlists have host coverage; verify real named playlists on
+   a TV/account before claiming that end-to-end path is tested.
 
 Recorded emulator checks cover Android 16 with ARM64 translation. The baseline
 is under user testing on a Shield; this is not evidence for every TV, Android
