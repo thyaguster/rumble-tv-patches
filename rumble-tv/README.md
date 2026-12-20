@@ -5,6 +5,7 @@ Android TV 2.12.1 (build 10202)**, package `com.rumble.battles`.
 Compatible with Morphe. Current TV bundle: **1.1.0-dev.5**, experimental.
 
 For upstream maintainers: [TV targets and integration notes](PORTING.md).
+For users and contributors: [port coverage and priorities](ROADMAP.md).
 
 Prepared with OpenAI Codex using TV-specific bytecode targets and a small Java
 extension. Credit to [Jordan Woodson and Lurk contributors](https://github.com/jordanwoodson/lurk-morphe-patches)

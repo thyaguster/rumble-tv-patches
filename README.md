@@ -20,6 +20,52 @@ for the upstream project and patch behavior used as reference. GPL-3.0 and upstr
 notices are retained. The TV adaptation supports a subset of upstream features
 and has different defaults and patch-time options.
 
+## TV port status
+
+For **Rumble Android TV 2.12.1 / 10202**, release **1.1.0-dev.5** offers
+**12 TV patches; 10 selected by default**. ✅ means implemented for TV;
+🟨 means only part of the upstream feature is covered. These are experimental
+TV adaptations, not a claim of full mobile-feature parity.
+
+| Upstream feature / TV equivalent | Status | What works on TV today |
+| --- | --- | --- |
+| Ad blocking | 🟨 Partial | Video ads/reports and boosted Home cards are covered. Boosted filtering in other feeds is not ported. |
+| Analytics, tracking SDKs and permissions | 🟨 Partial | TV event uploads, Firebase/AppsFlyer paths and three advertising permissions are covered. Upstream's full SDK/permission list and granular switches are not reproduced. |
+| Default video quality | 🟨 Partial | Configurable starting quality for videos/live, with manual changes preserved. No separate live or metered-network preference. |
+| Default and remembered playback speed | ✅ Available | Configurable initial speed and persistence of the native player's selection. |
+| Resume videos while signed out | ✅ Available | Device-local resume, including signed-out use. |
+| Disable autoplay | 🟨 Partial | Next-video autoplay defaults off; saved/native choices still work. Feed-preview suppression is not ported. |
+| Skip interval | ✅ Available | Configurable TV remote rewind/forward step. |
+| Don't save searches | ✅ Available | Stops storing local queries and hides earlier local history. |
+| Hide Home sections | ✅ Available | Filters by section kind or exact title. |
+| Hide Shorts | 🟨 Partial | Home's Shorts section can be hidden; search/channel/feed-wide filtering is not ported. |
+| Fill screen | ✅ Optional | Landscape zoom/cropping; unselected by default. |
+| Hide comments and related videos | 🟨 Optional / partial | Related-thumbnail row can be hidden; comments and the next-video countdown overlay are not hidden. Unselected by default. |
+
+The TV app already provides D-pad/media controls and title/channel/progress in
+its player controls. Those native capabilities are **not counted as ports**.
+See the [complete comparison with all 45 upstream Rumble patches](rumble-tv/ROADMAP.md#complete-upstream-comparison)
+for missing features, native equivalents and features with little TV benefit.
+
+### Next work, ordered by usefulness on TV
+
+Playback/navigation regressions come first. Before porting a mobile feature,
+check whether the TV app already does it. This is a proposed order, not a release schedule.
+
+| Priority | Feature | Current status | Why this order |
+| --- | --- | --- | --- |
+| 1 — High | Remote-friendly TV settings | ⬜ Not implemented | Change options and toggle optional features on the TV without repatching; provides a home for future controls. |
+| 2 — High | Sleep timer | ⬜ Not ported | Useful for watching/listening at night; needs a timer that is easy to set or cancel with the remote. |
+| 3 — High | Stream retry/recovery | ⬜ Needs TV assessment | Check native retry first, then improve recovery at the same playback position if needed. |
+| 4 — High | Complete Shorts filtering | 🟨 Home only | Extend the existing option to relevant search, channel and feed results. |
+| 5 — Medium | Video statistics | ⬜ Not ported | Helps diagnose buffering, resolution, bitrate and dropped frames on a Shield. |
+| 6 — Medium | Startup destination | ⬜ Not ported | Let users open directly on their preferred TV destination. |
+| 7 — Medium | Hide unplayable Premium cards / upsells | ⬜ Not ported | Optional browsing cleanup, subject to what the TV interface actually exposes. |
+| 8 — Assess first | Keep screen awake while paused | 🔎 Native behavior unverified | Confirm existing TV behavior before adding another patch. |
+
+Chat extras, touch gestures, foldable layouts, icons and renaming come later or
+are outside this TV build's focus. [Full status and prioritization notes](rumble-tv/ROADMAP.md).
+
 **For the TV code, supported features, build instructions and test limits, read
 [rumble-tv/README.md](rumble-tv/README.md).** The TV bundle is built separately.
 No APKs, signing keys or decompiled app code are included in this repository.
