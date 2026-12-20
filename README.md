@@ -1,3 +1,26 @@
+# Rumble TV patches — unofficial TV adaptation
+
+This fork contains an **AI-assisted adaptation of selected Lurk patch behavior for
+Rumble Android TV 2.12.1 (build 10202)**, package `com.rumble.battles`.
+The TV implementation was prepared with OpenAI Codex using TV-specific targets
+and a separate Java extension. It is experimental and independently maintained;
+it is not an official Lurk release or endorsed by its author.
+
+Credit to [Jordan Woodson and Lurk contributors](https://github.com/jordanwoodson/lurk-morphe-patches)
+for the upstream project and patch behavior used as reference. GPL-3.0 and upstream
+notices are retained. The TV adaptation supports a subset of upstream features
+and has different defaults and patch-time options.
+
+**For the TV code, supported features, build instructions and test limits, read
+[rumble-tv/README.md](rumble-tv/README.md).** The TV bundle is built separately.
+No APKs, signing keys or decompiled app code are included in this repository.
+
+The original upstream README follows for attribution and reference. Its install
+badge, mobile versions, releases and feature list refer to upstream Lurk, rather
+than this TV adaptation. The existing upstream release workflows run only in the
+original upstream repository; they do not publish mobile releases from this fork.
+
+---
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme-hero.png">

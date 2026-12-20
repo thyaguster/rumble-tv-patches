@@ -18,6 +18,7 @@ concurrency:
 
 jobs:
   release:
+    if: github.repository == 'jordanwoodson/lurk-morphe-patches'
     name: Release
     permissions:
       contents: write

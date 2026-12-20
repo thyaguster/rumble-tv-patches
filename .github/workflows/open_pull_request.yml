@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   pull-request:
+    if: github.repository == 'jordanwoodson/lurk-morphe-patches'
     name: Open pull request
     runs-on: ubuntu-latest
     steps:

@@ -19,6 +19,7 @@ permissions:
 
 jobs:
   watch:
+    if: github.repository == 'jordanwoodson/lurk-morphe-patches'
     name: Check Manager's download links
     runs-on: ubuntu-latest
     steps:

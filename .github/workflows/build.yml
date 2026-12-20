@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.repository == 'jordanwoodson/lurk-morphe-patches'
     name: Build the patch bundle
     runs-on: ubuntu-latest
     steps:

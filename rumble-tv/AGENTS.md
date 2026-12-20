@@ -1,0 +1,15 @@
+# TV adaptation scope
+
+This standalone TV project was requested by the fork owner. Its source layout,
+fixed-version signatures and patch-time settings differ from the inherited mobile
+implementation. Keep tested defaults and package targets unchanged unless asked.
+Maintain the AI-assistance disclosure and upstream attribution in both READMEs.
+
+For changes confined here, run `gradlew.bat buildAndroid` (or `bash gradlew
+buildAndroid`) from this directory and `test-home-filters.ps1`. Upstream
+`bin/test-host` and mobile expected-hooks/fixture generators do not exercise this
+standalone TV bundle. Test Android injection separately against the supported TV
+APKM. Never commit APKs, signing keys, emulator data or decompiled app code.
+
+Inherited mobile publishing jobs are gated to the upstream repository. Document
+any TV release process explicitly rather than invoking mobile release automation.

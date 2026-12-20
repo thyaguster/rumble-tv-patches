@@ -1,5 +1,14 @@
 # Contributing to Lurk
 
+## This fork's TV adaptation
+
+The standalone `rumble-tv/` project is an unofficial AI-assisted adaptation for
+Rumble Android TV 2.12.1 (10202). See its [README](rumble-tv/README.md) and scoped
+[development instructions](rumble-tv/AGENTS.md). Its layout, patch-time options
+and validation differ from the mobile bundle. Keep TV reports in this fork;
+the upstream rules below describe contributions to the original mobile project.
+Inherited mobile publishing jobs are gated to the upstream repository.
+
 [Report a bug](https://github.com/jordanwoodson/lurk-morphe-patches/issues/new?template=bug_report.yml) with the app version, Lurk release, selected patches and steps to reproduce it.
 For crashes, include `adb logcat -s lurk AndroidRuntime`. Report security issues [privately](SECURITY.md).
 

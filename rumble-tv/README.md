@@ -1,0 +1,96 @@
+# Rumble TV patches
+
+Unofficial **AI-assisted adaptation of selected Lurk patch behavior for Rumble
+Android TV 2.12.1 (build 10202)**, package `com.rumble.battles`.
+Compatible with Morphe. Current TV bundle: **1.1.0-dev.2**, experimental.
+
+Prepared with OpenAI Codex using TV-specific bytecode targets and a small Java
+extension. Credit to [Jordan Woodson and Lurk contributors](https://github.com/jordanwoodson/lurk-morphe-patches)
+for the upstream project and behavior used as reference. This is independently
+maintained, not an official Lurk release or endorsed by its author, Rumble or
+the Morphe project. It is not a complete port of Lurk's mobile patches.
+
+## Supported app
+
+Only **Rumble Android TV 2.12.1 / 10202** was tested. The mobile app uses the same
+package name, so verify the TV version. Use the complete APKMirror APKM with its
+split resources and native libraries. No APKs, signing keys or decompiled app
+code are distributed here.
+
+## Included patches
+
+| Patch | Behavior and limits |
+| --- | --- |
+| Block video ads | Uses the app's empty video-ad result and suppresses video-ad reports. Embedded sponsorships remain. |
+| Disable analytics and tracking | Disables selected Rumble, Firebase and AppsFlyer collection paths and advertising permissions. Also stops server watch-history updates; this is not a blanket network filter. |
+| Default video quality | Chooses the nearest available quality to the configured height. Default 1080p; manual selection still works. |
+| Remember playback speed | Persists speed selected in the native TV menu. Live streams without rewind retain the original normal-speed rule. |
+| Prefer local resume position | Uses device-local progress, including while signed out. Preserves explicit restart and near-end handling. |
+| Disable autoplay by default | Defaults next-video autoplay to off. Saved choices and the native player setting still take precedence. |
+| Remote skip interval | Configurable seek step: 5, 10, 15, 30 or 60 seconds. Default 30 seconds; original seek restrictions apply. |
+| Don't save search history | Stops saving local queries and hides earlier queries without deleting them. Online search and server suggestions still work. |
+| Hide boosted Home videos | Filters promoted cards from initial and deferred Home video lists. Other feeds are unaffected. An all-promoted row can become empty. |
+| Hide Home sections | Hides rows by kind or exact title, ignoring case. Defaults to Shorts. Options accept comma-separated kinds/titles; empty options keep all rows. |
+
+Each public patch can be selected independently. Options are chosen when patching;
+this adaptation does not include Lurk's mobile settings screen. Its defaults and
+supported features differ from upstream.
+
+## Build and use
+
+Build this directory as its own Gradle project, independently of the upstream
+mobile build at the repository root. Requirements: JDK 21+, an Android SDK with
+platform `android-36`, and access to the pinned Gradle dependencies. Set
+`JAVA_HOME` and `ANDROID_HOME`. The Morphe Gradle plugin may require GitHub
+Packages credentials as described in the upstream development guide.
+
+From this directory:
+
+```powershell
+.\gradlew.bat buildAndroid --console=plain
+```
+
+On Linux/macOS, use `bash ./gradlew buildAndroid --console=plain`.
+The output is `patches/build/libs/patches-1.1.0-dev.2.mpp`.
+Import it as a local source in Morphe, then select the original TV APKM.
+Use this bundle on its own rather than combining it with mobile Rumble patches
+or an earlier TV bundle.
+
+Example with Morphe Desktop's CLI, substituting paths to your files:
+
+```powershell
+java -jar MORPHE_DESKTOP.jar patch ORIGINAL.apkm `
+  -p patches/build/libs/patches-1.1.0-dev.2.mpp `
+  -o RUMBLE_TV_PATCHED.apk --validate
+```
+
+Keep your own signing key for future updates. A locally signed APK generally
+cannot update an officially signed app. Builds signed with the same local key
+can replace earlier TV builds while retaining app data. Keep a previous patched
+APK to reinstall if you need to roll back.
+
+## Validation and status
+
+Experimental; the TV baseline is under user testing on a Shield. Runtime checks
+used an isolated Android 16 emulator with ARM64 translation. They do not establish
+that every feature works on every TV.
+
+- Gradle build and Android API check passed; all ten patches applied with fingerprint validation.
+- APK signature/alignment verified locally; each new Home filter also applied independently.
+- Verified Home loading, online search and video playback. Observed a real Boosted card disappear while adjacent ordinary videos remained.
+- A sections-only build hiding `Editor Picks` opened on Sports instead.
+- Verified update and rollback without uninstalling. Earlier rounds checked autoplay defaults, a 30-second seek step, speed persistence and local resume.
+- Filter tests cover empty/null lists, immutable inputs, ordering, promoted videos, section kinds and exact case-insensitive title matching.
+
+Run the filter checks with PowerShell and JDK 21+: `./test-home-filters.ps1`.
+They run the production filtering loops with fixture implementations of the
+DTO/configuration bridges; they do not verify Android bytecode injection.
+Targets include obfuscated names and require inspection/testing before supporting
+another release. Report TV issues to this fork rather than upstream Lurk.
+
+## License and attribution
+
+[GPL-3.0](LICENSE). See [NOTICE](NOTICE) for preserved upstream attribution and
+naming terms. The TV build also uses the
+[Morphe patches template](https://github.com/MorpheApp/morphe-patches-template).
+AI assistance does not imply review or endorsement by upstream maintainers.
