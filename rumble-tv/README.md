@@ -2,7 +2,7 @@
 
 Unofficial **AI-assisted adaptation of selected Lurk patch behavior for Rumble
 Android TV 2.12.1 (build 10202)**, package `com.rumble.battles`.
-Compatible with Morphe. Current TV bundle: **1.1.0-dev.2**, experimental.
+Compatible with Morphe. Current TV bundle: **1.1.0-dev.3**, experimental.
 
 Prepared with OpenAI Codex using TV-specific bytecode targets and a small Java
 extension. Credit to [Jordan Woodson and Lurk contributors](https://github.com/jordanwoodson/lurk-morphe-patches)
@@ -51,8 +51,8 @@ From this directory:
 ```
 
 On Linux/macOS, use `bash ./gradlew buildAndroid --console=plain`.
-The output is `patches/build/libs/patches-1.1.0-dev.2.mpp`.
-Import it as a local source in Morphe, then select the original TV APKM.
+The output is `patches/build/libs/patches-1.1.0-dev.3.mpp`.
+Import it as a local source in Morphe, or add the GitHub source `thyaguster/rumble-tv-patches` (enable prereleases if needed), then select the original TV APKM.
 Use this bundle on its own rather than combining it with mobile Rumble patches
 or an earlier TV bundle.
 
@@ -60,7 +60,7 @@ Example with Morphe Desktop's CLI, substituting paths to your files:
 
 ```powershell
 java -jar MORPHE_DESKTOP.jar patch ORIGINAL.apkm `
-  -p patches/build/libs/patches-1.1.0-dev.2.mpp `
+  -p patches/build/libs/patches-1.1.0-dev.3.mpp `
   -o RUMBLE_TV_PATCHED.apk --validate
 ```
 
@@ -94,3 +94,19 @@ another release. Report TV issues to this fork rather than upstream Lurk.
 naming terms. The TV build also uses the
 [Morphe patches template](https://github.com/MorpheApp/morphe-patches-template).
 AI assistance does not imply review or endorsement by upstream maintainers.
+
+## Publishing TV updates
+
+Keep the tested APK and its signing key outside Git. Bump this subproject's
+version, update `RELEASE_NOTES.md`, and run `buildAndroid generatePatchesList`
+followed by `test-home-filters.ps1`. Run `prepare-release.ps1 -OutputDirectory
+ABSOLUTE_OUTPUT_PATH` to validate the catalog and generate the root source
+metadata plus release assets. Do not edit the generated catalogs by hand.
+
+Commit the TV changes and generated metadata. Keep `main` and `dev` on the same
+TV release commit while this experimental fork has a single release channel:
+clients can read either branch's `patches-bundle.json`. Publish a GitHub prerelease
+tag matching `vVERSION`, attaching only `patches-VERSION.mpp` and
+`SHA256SUMS.txt`; use `RELEASE_NOTES.md` for its description. Check the published
+download against the local checksum. The inherited mobile release jobs are
+gated to upstream and do not implement this process.

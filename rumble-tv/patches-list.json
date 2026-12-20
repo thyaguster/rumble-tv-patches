@@ -1,0 +1,337 @@
+{
+  "NOTE": "Generated from the TV MPP by rumble-tv's generatePatchesList task. Do not edit by hand.",
+  "version": "1.1.0-dev.3",
+  "patches": [
+    {
+      "name": "Block video ads",
+      "description": "Returns the app's empty ad-list result and disables ad impression and event reports.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.rumble.battles",
+          "name": "Rumble (Android TV)",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#84C840",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.12.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Default video quality",
+      "description": "Starts videos and live streams at the quality nearest your chosen height. Manual quality changes still work. Choose Auto to keep adaptive selection.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.rumble.battles",
+          "name": "Rumble (Android TV)",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#84C840",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.12.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "height",
+          "title": "Starting quality",
+          "description": "Video height in pixels; 0 keeps the app's Auto selection.",
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "1080",
+          "values": {
+            "Auto": "0",
+            "2160p": "2160",
+            "1440p": "1440",
+            "1080p": "1080",
+            "720p": "720",
+            "480p": "480",
+            "360p": "360"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Disable analytics and tracking",
+      "description": "Stops Rumble event uploads, AppsFlyer startup and app analytics calls. Disables Firebase analytics/performance collection and removes advertising permissions. Server-side watch history will not update; local resume is separate.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.rumble.battles",
+          "name": "Rumble (Android TV)",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#84C840",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.12.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable autoplay by default",
+      "description": "Defaults next-video autoplay to off. The player's existing Autoplay setting and any previously saved choice still take precedence.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.rumble.battles",
+          "name": "Rumble (Android TV)",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#84C840",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.12.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Don't save search history",
+      "description": "Stops storing local search queries and hides earlier local queries. Search results and server-provided suggestions still work; existing history is not deleted.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.rumble.battles",
+          "name": "Rumble (Android TV)",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#84C840",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.12.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Home sections",
+      "description": "Hides Home rows by kind or exact title. Defaults to hiding Shorts. Changes apply when Home reloads; other tabs are unaffected.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.rumble.battles",
+          "name": "Rumble (Android TV)",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#84C840",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.12.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "kinds",
+          "title": "Hidden section kinds",
+          "description": "Comma-separated: shorts, videos, categories, creators, playlists. Leave empty to keep all kinds.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "shorts",
+          "values": null
+        },
+        {
+          "key": "titles",
+          "title": "Hidden section titles",
+          "description": "Comma-separated exact row titles, ignoring case. Leave empty to keep all titles.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "",
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Hide boosted Home videos",
+      "description": "Removes promoted video cards from Home, including sections loaded while scrolling. Does not filter ordinary recommendations or search results.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.rumble.battles",
+          "name": "Rumble (Android TV)",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#84C840",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.12.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Prefer local resume position",
+      "description": "Uses the position saved on this device when resuming, including while signed out. Preserves restart-from-beginning and near-end handling.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.rumble.battles",
+          "name": "Rumble (Android TV)",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#84C840",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.12.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remember playback speed",
+      "description": "Keeps the speed selected in the TV player's speed menu across app restarts. Live streams without rewind retain the app's normal-speed rule.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.rumble.battles",
+          "name": "Rumble (Android TV)",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#84C840",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.12.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "initialSpeed",
+          "title": "Initial playback speed",
+          "description": "Used until you select a speed in the player.",
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "NORMAL",
+          "values": {
+            "1x": "NORMAL",
+            "0.5x": "SPEED_0_5",
+            "0.75x": "SPEED_0_75",
+            "1.25x": "SPEED_1_25",
+            "1.5x": "SPEED_1_5",
+            "1.75x": "SPEED_1_75",
+            "2x": "SPEED_2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Remote skip interval",
+      "description": "Changes how far TV remote left/right and rewind/fast-forward keys seek. Applies only where the original player allows seeking.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.rumble.battles",
+          "name": "Rumble (Android TV)",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#84C840",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.12.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "seconds",
+          "title": "Seconds per press",
+          "description": "The original TV remote skips 10 seconds.",
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "30",
+          "values": {
+            "5 seconds": "5",
+            "10 seconds": "10",
+            "15 seconds": "15",
+            "30 seconds": "30",
+            "60 seconds": "60"
+          }
+        }
+      ]
+    }
+  ]
+}

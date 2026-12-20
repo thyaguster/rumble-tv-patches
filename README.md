@@ -1,5 +1,11 @@
 # Rumble TV patches — unofficial TV adaptation
 
+[Add TV source to Morphe](https://morphe.software/add-source?github=thyaguster/rumble-tv-patches&name=Rumble%20TV%20patches)
+· [Experimental TV releases](https://github.com/thyaguster/rumble-tv-patches/releases)
+
+This source distributes the TV patch bundle. If no version appears, enable
+prerelease versions for this source or import the release's `.mpp` manually.
+
 This fork contains an **AI-assisted adaptation of selected Lurk patch behavior for
 Rumble Android TV 2.12.1 (build 10202)**, package `com.rumble.battles`.
 The TV implementation was prepared with OpenAI Codex using TV-specific targets

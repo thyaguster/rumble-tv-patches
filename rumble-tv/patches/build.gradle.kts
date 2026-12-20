@@ -16,10 +16,10 @@ patches {
     about {
         name = "Rumble TV patches (experimental)"
         description = "Privacy and playback patches for Rumble on Android TV"
-        source = "local"
-        author = "Local development"
-        contact = "na"
-        website = "na"
+        source = "git@github.com:thyaguster/rumble-tv-patches.git"
+        author = "thyaguster"
+        contact = "https://github.com/thyaguster/rumble-tv-patches/issues"
+        website = "https://github.com/thyaguster/rumble-tv-patches"
         license = "GPLv3"
     }
 }
@@ -74,6 +74,7 @@ tasks {
     }
     sourceSets["main"].resources.srcDir(extensionResources)
     processResources { dependsOn(buildExtension) }
+    named("sourcesJar") { dependsOn(buildExtension) }
 
     val patchesFile = jar.flatMap { it.archiveFile }
 
