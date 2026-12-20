@@ -3,44 +3,41 @@ Android TV 2.12.1 (build 10202)**. Prepared with OpenAI Codex; credit to
 [Jordan Woodson and Lurk contributors](https://github.com/jordanwoodson/lurk-morphe-patches).
 Independently maintained and experimental; not an official Lurk release.
 
-This update adds **TV patch settings**, an optional remote-friendly screen at
-**Rumble Settings → TV patch settings**, at the top of the Settings sidebar.
-It can change starting quality, remote skip interval, Fill screen and related-row
-hiding on the device. Only controls for patches included in the build appear.
-Include Fill screen and Hide related-video row too if you want to toggle them here.
+This update adds **Hide boosted videos in other feeds**, an optional patch for
+paged search, channel, category, subscription, live and library video lists,
+plus related-video lists. It removes entries carrying the app's boosted-video
+metadata while preserving ordinary video, channel and playlist entries.
+Other promotion formats are not covered. The existing Home filter remains separate.
 
-The original ten-patch default selection is unchanged. All three optional patches
-are unselected by default. Explicitly included Fill screen/related-row patches
-start On, matching their previous behavior, and can then be turned Off in TV settings.
-Other Home/privacy/search choices remain patch-time options for now. This is the
-settings foundation; a sleep timer is not included in this release.
+Filtering happens after the app calculates paging keys from the original response.
+An all-promoted page can become empty while retaining its next-page key. Native
+placeholder counts and video tracking indices remain unchanged; input lists are
+not mutated. The option is selected when patching, with no runtime settings toggle.
 
-Saved choices persist across restarts and same-key updates. Reopen playback after
-changes; quality is chosen when the next video starts. Restore patch defaults
-clears only this screen's overrides, preserving native settings, saved speed and
-resume data. Omitting the TV settings patch uses patch-time defaults and ignores
-previous runtime overrides.
+The bundle now offers **14 patches**. The original **10 selected by default** are
+unchanged. Explicitly enable **Hide boosted videos in other feeds** in Morphe to
+try it. Existing optional Fill screen, related-row hiding and TV settings remain
+available. Earlier releases and locally tested APKs are preserved.
 
-Validation: build and Android API check passed; all four host suites passed.
-Fingerprint validation covered the default ten, all thirteen, settings plus the
-ten defaults, and settings/quality/skip selected independently. The new Activity
-is non-exported and absent from the default build's manifest.
+Validation: Gradle build, Android API check and all four existing host suites
+passed. Fingerprint validation passed for the default ten, defaults plus the new
+filter, all fourteen patches, and the new filter selected alone. An Android 16
+ART probe passed 29 assertions against actual patched DEX in all three selections
+that include the filter: mixed/null/unknown entries, DTO/domain/search-wrapper
+boost metadata, both Page constructors, all-promoted pages retaining next keys,
+placeholder counts, native count validation and related getters. Emulator smoke
+checks covered online search, video playback and scrolling Live results.
 
-In an Android 16 emulator with ARM64 translation, D-pad entry/choice dialogs worked,
-values survived an update and force-stop, the native player selected 720p, and one
-forward press moved 0:29 → 0:39 with the saved 10-second step. Turning Fill screen
-and row hiding Off restored FIT playback and thumbnails. Reset restored patch
-defaults. A selective build showed only quality/skip controls. Back returned to
-Rumble, and reinstalling dev.5 restored the old Settings page without uninstalling.
-The final entry uses the owning Fragment Activity and handles modern/legacy Back;
-physical Shield and older Android runtime checks remain needed.
+The promoted cases use deterministic fixtures. Real signed-in subscription/library
+feeds, every category/channel combination, physical Shield behavior and older
+Android versions still need user testing. This is not a claim that every ad format
+is blocked. Existing settings/playback behavior was covered in the earlier release;
+this change does not add new player-control hooks.
 
 [TV integration notes](https://github.com/thyaguster/rumble-tv-patches/blob/dev/rumble-tv/PORTING.md)
-and the [status/roadmap](https://github.com/thyaguster/rumble-tv-patches#tv-port-status)
-are updated. Source retains GPL-3.0 and upstream notices.
+and the [status table](https://github.com/thyaguster/rumble-tv-patches#tv-port-status)
+describe coverage and test limits. Source retains GPL-3.0 and upstream notices.
 
 Refresh the GitHub source `thyaguster/rumble-tv-patches` in Morphe, enabling prereleases
 if needed, or import the `.mpp` manually. Use the complete original TV APKM. This
-release distributes no APKs or signing keys. Previous releases remain available.
-See the [TV README](https://github.com/thyaguster/rumble-tv-patches/tree/dev/rumble-tv)
-for instructions and limits. `SHA256SUMS.txt` identifies the bundle.
+release distributes no APKs or signing keys. `SHA256SUMS.txt` identifies the bundle.

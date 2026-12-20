@@ -1,9 +1,10 @@
 # TV port coverage and priorities
 
-This compares TV release **1.1.0-dev.6** for **2.12.1 / 10202** with the inherited
+This compares TV release **1.1.0-dev.7** for **2.12.1 / 10202** with the inherited
 upstream **Rumble 3.26.0 snapshot (45 patches)**. It is not a claim that upstream
-has no newer features. The fork contains 13 TV patches, with the original ten
-selected by default; Fill screen, Hide related-video row and TV patch settings
+has no newer features. The fork contains 14 TV patches, with the original ten
+selected by default; Fill screen, Hide related-video row, TV patch settings
+and Hide boosted videos in other feeds
 are opt-in.
 
 Statuses describe behavior, not a line-by-line port. The TV app has different
@@ -20,7 +21,13 @@ does not promise a release date or establish that a feature is feasible.
 The first TV settings surface is now implemented for quality, skip interval,
 Fill screen and the related-video row. It is infrastructure rather than one of
 the 45 public upstream entries. Extend it alongside new features; Home/privacy
-options remain patch-time. The next work is:
+options remain patch-time.
+
+Boosted filtering beyond Home is implemented as an optional patch for paged video
+lists and related lists. It retains server next-page keys; real signed-in feeds
+and physical TV behavior still need user testing.
+
+The next work is:
 
 1. **Sleep timer.** Make it easy to start, inspect and cancel with the remote.
 2. **Stream retry/recovery.** Assess native retry first; improve recovery only
@@ -60,7 +67,7 @@ below groups useful remaining work before lower-priority or phone-specific work.
 | Hide premium-only videos | ⬜ Not ported | Medium | Optional removal of unplayable cards; not an access change. |
 | Hide Premium upsells | ⬜ Not ported | Medium | Assess which prompts the TV UI exposes. |
 | Keep screen on while paused | 🔎 Needs checking | Assess first | Native TV behavior must be confirmed before deciding a patch is necessary. |
-| Block ads | 🟨 Partial | Medium — complete coverage | Video ad fetching/reporting and boosted Home cards are covered; boosted filtering in other feeds is not ported. |
+| Block ads | 🟨 Partial | Assess other promotion formats | Video ad fetching/reporting and boosted Home cards are covered. Optional filtering handles boosted entries in paged search/channel/category/subscription/live/library and related-video lists. Other promotion formats are not covered. |
 | Disable analytics | 🟨 Partial | Medium — assess gaps | TV event paths are suppressed. Upstream's granular watch-progress exception is not implemented. |
 | Disable tracking SDKs | 🟨 Partial | Medium — assess gaps | Firebase/AppsFlyer paths are covered by the combined TV privacy patch; full mobile SDK parity is not claimed. |
 | Remove tracking permissions | 🟨 Partial | Medium — audit gaps | Three TV advertising/attribution permissions are removed; the full upstream permission list has not been reproduced/audited. |

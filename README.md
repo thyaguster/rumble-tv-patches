@@ -22,14 +22,14 @@ and has different defaults and patch-time options.
 
 ## TV port status
 
-For **Rumble Android TV 2.12.1 / 10202**, release **1.1.0-dev.6** offers
-**13 TV patches; 10 selected by default**. ✅ means implemented for TV;
+For **Rumble Android TV 2.12.1 / 10202**, release **1.1.0-dev.7** offers
+**14 TV patches; 10 selected by default**. ✅ means implemented for TV;
 🟨 means only part of the upstream feature is covered. These are experimental
 TV adaptations, not a claim of full mobile-feature parity.
 
 | Upstream feature / TV equivalent | Status | What works on TV today |
 | --- | --- | --- |
-| Ad blocking | 🟨 Partial | Video ads/reports and boosted Home cards are covered. Boosted filtering in other feeds is not ported. |
+| Ad blocking | 🟨 Partial | Video ads/reports and boosted Home cards are covered. Optional **Hide boosted videos in other feeds** adds paged search/channel/category/subscription/live/library lists and related-video lists. Other promotion formats are not covered. |
 | Analytics, tracking SDKs and permissions | 🟨 Partial | TV event uploads, Firebase/AppsFlyer paths and three advertising permissions are covered. Upstream's full SDK/permission list and granular switches are not reproduced. |
 | Default video quality | 🟨 Partial | Configurable starting quality for videos/live, with manual changes preserved. No separate live or metered-network preference. |
 | Default and remembered playback speed | ✅ Available | Configurable initial speed and persistence of the native player's selection. |
@@ -63,6 +63,10 @@ check whether the TV app already does it. This is a proposed order, not a releas
 | 6 — Medium | Hide unplayable Premium cards / upsells | ⬜ Not ported | Optional browsing cleanup, subject to what the TV interface actually exposes. |
 | 7 — Assess first | Keep screen awake while paused | 🔎 Native behavior unverified | Confirm existing TV behavior before adding another patch. |
 | Alongside new features | Expand TV settings coverage | 🟨 Four playback controls available | Add controls as the corresponding features are implemented; Home/privacy choices remain patch-time. |
+
+Boosted filtering beyond Home is now available as an opt-in patch. It preserves
+server paging keys, including when filtering leaves a page empty. Physical TV and
+signed-in feed checks remain part of experimental testing.
 
 Chat extras, touch gestures, foldable layouts, icons and renaming come later or
 are outside this TV build's focus. [Full status and prioritization notes](rumble-tv/ROADMAP.md).

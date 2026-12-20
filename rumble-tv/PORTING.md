@@ -106,6 +106,26 @@ for users who want only the TV target, without the mobile bundle's dependencies.
 
 ## Validation to retain when integrating
 
+Other-feed boosted filtering is a separate opt-in patch. `FeedFilters` recognizes
+`VideoEntity.R0:BoostedEntity`, `VideoSearchResult.getVideoEntity()` and the DTO
+`Video.d():Boosted`; unknown/null entries pass through. Paged feeds converge on
+`Lw4/H;-><init>(IILjava/lang/Integer;Ljava/util/List;)V`. Filter the list immediately
+before storing `d`, after callers have calculated keys from the original response.
+Do not filter `VideoItems.c`, `VideoData.a` or category DTO lists before the native
+page-size/hasMore calculations: all-promoted pages could terminate pagination.
+The next key and both placeholder counts remain unchanged. The production helper
+returns the original list when nothing is removed and never mutates its input.
+Nonpaged `RelatedVideoData.c()` and `Video.z()` are filtered separately. Stream
+variations (`Video.Q`), experiment lists, singular relatedVideo and other promotion
+formats are untouched. This patch is independent of the existing Home filter and
+has no runtime settings toggle.
+
+Run `test-feed-filters-art.ps1 -Apk <patched.apk> -Serial <emulator>` with Java 21
+and Android SDK 36. It uses reflection-created fixture objects in the actual APK
+and checks both Page constructors, search wrappers, promoted domain/DTO entries,
+mixed/null/unknown entries, native count validation and related getters. These
+deterministic checks establish DEX behavior, not real signed-in account coverage.
+
 1. Build the TV project and run `test-home-filters.ps1` plus
    `test-video-scaling.ps1`, `test-player-ui.ps1` and `test-runtime-settings.ps1`.
    These use production Java logic with fixture DTO/enum

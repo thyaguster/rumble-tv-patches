@@ -2,7 +2,7 @@
 
 Unofficial **AI-assisted adaptation of selected Lurk patch behavior for Rumble
 Android TV 2.12.1 (build 10202)**, package `com.rumble.battles`.
-Compatible with Morphe. Current TV bundle: **1.1.0-dev.6**, experimental.
+Compatible with Morphe. Current TV bundle: **1.1.0-dev.7**, experimental.
 
 For upstream maintainers: [TV targets and integration notes](PORTING.md).
 For users and contributors: [port coverage and priorities](ROADMAP.md).
@@ -33,6 +33,7 @@ code are distributed here.
 | Remote skip interval | Configurable seek step: 5, 10, 15, 30 or 60 seconds. Default 30 seconds; original seek restrictions apply. |
 | Don't save search history | Stops saving local queries and hides earlier queries without deleting them. Online search and server suggestions still work. |
 | Hide boosted Home videos | Filters promoted cards from initial and deferred Home video lists. Other feeds are unaffected. An all-promoted row can become empty. |
+| Hide boosted videos in other feeds | Optional, unselected by default. Filters boosted video entries from paged search/channel/category/subscription/live/library lists and related lists. Preserves server paging keys even for all-promoted pages. Keeps ordinary video/channel/playlist entries. Other promotion formats are not covered. |
 | Hide Home sections | Hides rows by kind or exact title, ignoring case. Defaults to Shorts. Options accept comma-separated kinds/titles; empty options keep all rows. |
 | Fill screen | Optional, unselected by default. Uses the TV surface's existing zoom mode in landscape, cropping the edges. Preserves portrait layouts, PiP and existing non-Fit modes. |
 | Hide related-video row | Optional, unselected by default. Hides the player's Up Next thumbnail row and skips its remote focus target. Keeps named playlists, search and the underlying autoplay queue; the next-video countdown overlay remains. |
@@ -45,7 +46,8 @@ supported features differ from upstream.
 
 The default selection remains the earlier ten patches. Enable **Fill screen**
 or **Hide related-video row** explicitly when patching. **TV patch settings** is
-also opt-in. Compatibility requires version
+also opt-in, as is **Hide boosted videos in other feeds**. The latter is a
+patch-time filter and does not add a TV settings control. Compatibility requires version
 2.12.1 **and build 10202**, since the mobile app shares the package name.
 
 ## Change playback options on your TV
@@ -83,7 +85,7 @@ From this directory:
 ```
 
 On Linux/macOS, use `bash ./gradlew buildAndroid --console=plain`.
-The output is `patches/build/libs/patches-1.1.0-dev.6.mpp`.
+The output is `patches/build/libs/patches-1.1.0-dev.7.mpp`.
 Import it as a local source in Morphe, or add the GitHub source `thyaguster/rumble-tv-patches` (enable prereleases if needed), then select the original TV APKM.
 Use this bundle on its own rather than combining it with mobile Rumble patches
 or an earlier TV bundle.
@@ -92,7 +94,7 @@ Example with Morphe Desktop's CLI, substituting paths to your files:
 
 ```powershell
 java -jar MORPHE_DESKTOP.jar patch ORIGINAL.apkm `
-  -p patches/build/libs/patches-1.1.0-dev.6.mpp `
+  -p patches/build/libs/patches-1.1.0-dev.7.mpp `
   -o RUMBLE_TV_PATCHED.apk --validate
 ```
 
@@ -107,7 +109,7 @@ Experimental; the TV baseline is under user testing on a Shield. Runtime checks
 used an isolated Android 16 emulator with ARM64 translation. They do not establish
 that every feature works on every TV.
 
-- Gradle build and Android API check passed. Fingerprint validation covers the default ten, all thirteen, and settings/quality/skip selected independently.
+- Gradle build and Android API check passed. Current fingerprint validation covers the default ten, defaults plus other-feed filtering, all fourteen, and other-feed filtering selected independently. Earlier settings/quality/skip combinations also passed.
 - APK signature/alignment verified locally; each new Home filter also applied independently.
 - Verified Home loading, online search and video playback. Observed a real Boosted card disappear while adjacent ordinary videos remained.
 - A sections-only build hiding `Editor Picks` opened on Sports instead.
@@ -116,11 +118,17 @@ that every feature works on every TV.
 - Related-row emulator checks verified the same video before/after, repeated remote navigation, native Settings and autoplay advancing to another video at the end. Default-selection reinstall restored the row without clearing data.
 - TV settings checks verified D-pad entry, saved-choice focus, force-stop/update persistence, reset, and Back returning to Rumble. A saved 720p preference appeared in the native quality menu; a saved 10-second step moved paused playback from 0:29 to 0:39. A selective build hid controls for absent patches, and reinstalling dev.5 restored its native Settings page.
 
+- Other-feed filtering passed 29 assertions on actual patched DEX in Android, in default-plus-filter, filter-only and all-fourteen builds. Checks cover mixed lists, DTO/domain/search-wrapper flags, both Page constructors, all-promoted pages retaining next keys/counts and related getters. Search, playback and scrolling Live results also worked. Promoted fixtures establish filtering behavior; signed-in subscription/library feeds and physical TV checks remain needed.
+
 Run the host checks with PowerShell and JDK 21+: `./test-home-filters.ps1` and
 `./test-video-scaling.ps1`.
 Run `./test-player-ui.ps1` for the related-row policy and queue-preservation checks.
 Run `./test-runtime-settings.ps1` for preference defaults, opt-in isolation,
 stored/invalid values, Auto passthrough and reset behavior.
+Run `./test-feed-filters-art.ps1 -Apk PATH_TO_PATCHED_APK -Serial emulator-5580`
+for the optional other-feed patch's actual DEX checks (set `JAVA_HOME` and
+`ANDROID_HOME`; start a development emulator first). The probe does not install
+the app or access account data.
 They run the production filtering loops with fixture implementations of the
 DTO/configuration bridges; they do not verify Android bytecode injection.
 The scaling tests supply minimal Android context fixtures and a fixture ZOOM

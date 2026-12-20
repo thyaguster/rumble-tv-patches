@@ -16,5 +16,9 @@ buildAndroid`) from this directory, `test-home-filters.ps1` and
 standalone TV bundle. Test Android injection separately against the supported TV
 APKM. Never commit APKs, signing keys, emulator data or decompiled app code.
 
+For other-feed filtering, also run `test-feed-filters-art.ps1 -Apk <patched.apk>
+-Serial <development-emulator>` with the new optional patch selected. It checks
+actual DEX type bridges, mixed lists, empty-page next keys and related getters.
+
 Inherited mobile publishing jobs are gated to the upstream repository. Document
 any TV release process explicitly rather than invoking mobile release automation.
