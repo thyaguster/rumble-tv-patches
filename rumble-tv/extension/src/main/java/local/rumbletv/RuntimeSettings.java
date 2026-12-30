@@ -23,6 +23,17 @@ public final class RuntimeSettings {
     public static boolean relatedAvailable() { return false; }
     public static boolean skipAvailable() { return false; }
     public static boolean qualityAvailable() { return false; }
+    public static boolean sleepAvailable() { return false; }
+    public static boolean streamAvailable() { return false; }
+    public static String text(String key) {
+        SharedPreferences current = preferences;
+        if (!settingsInstalled() || current == null) return "";
+        try { String value = current.getString(key, ""); return value == null ? "" : value; }
+        catch (ClassCastException ignored) { return ""; }
+    }
+    public static void setText(String key, String value) {
+        preferences.edit().putString(key, value).apply();
+    }
     public static int defaultSkipSeconds() { return 30; }
     public static int defaultQualityHeight() { return 1080; }
 

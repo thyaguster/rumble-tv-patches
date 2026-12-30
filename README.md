@@ -22,8 +22,8 @@ and has different defaults and patch-time options.
 
 ## TV port status
 
-For **Rumble Android TV 2.12.1 / 10202**, release **1.1.0-dev.7** offers
-**14 TV patches; 10 selected by default**. ✅ means implemented for TV;
+For **Rumble Android TV 2.12.1 / 10202**, release **1.1.0-dev.8** offers
+**16 TV patches; 10 selected by default**. ✅ means implemented for TV;
 🟨 means only part of the upstream feature is covered. These are experimental
 TV adaptations, not a claim of full mobile-feature parity.
 
@@ -41,11 +41,13 @@ TV adaptations, not a claim of full mobile-feature parity.
 | Hide Shorts | 🟨 Partial | Home's Shorts section can be hidden; search/channel/feed-wide filtering is not ported. |
 | Fill screen | ✅ Optional | Landscape zoom/cropping; unselected by default. |
 | Hide comments and related videos | 🟨 Optional / partial | Related-thumbnail row can be hidden; comments and the next-video countdown overlay are not hidden. Unselected by default. |
-| TV patch settings | 🟨 Optional / partial | Remote-friendly screen at **Settings → TV patch settings**. Changes installed quality, skip, Fill screen and related-row controls without repatching. Other options remain patch-time. |
+| Sleep timer | 🟨 Optional / partial | Starts/cancels a 1–120 minute elapsed-time timer in TV settings. Pauses native TV playback; timer is Off after process restart. Unlike upstream, time keeps counting while paused. |
+| Hide streams | ✅ Optional | Filters exact channel/category names and title/tag keywords from Home, related and paged video lists. Rules start empty and preserve paging keys. |
+| TV patch settings | 🟨 Optional / partial | Remote-friendly screen at **Settings → TV patch settings**. Controls installed playback options, sleep timer and stream rules. Other options remain patch-time. |
 
 The TV app already provides D-pad/media controls and title/channel/progress in
 its player controls. Those native capabilities are **not counted as ports**.
-See the [complete comparison with all 45 upstream Rumble patches](rumble-tv/ROADMAP.md#complete-upstream-comparison)
+See the [complete comparison with all 51 upstream Rumble patches](rumble-tv/ROADMAP.md#complete-upstream-comparison)
 for missing features, native equivalents and features with little TV benefit.
 
 ### Next work, ordered by usefulness on TV
@@ -55,14 +57,13 @@ check whether the TV app already does it. This is a proposed order, not a releas
 
 | Priority | Feature | Current status | Why this order |
 | --- | --- | --- | --- |
-| 1 — High | Sleep timer | ⬜ Not ported | The TV settings foundation is available; add a timer that is easy to set or cancel with the remote. |
-| 2 — High | Stream retry/recovery | ⬜ Needs TV assessment | Check native retry first, then improve recovery at the same playback position if needed. |
-| 3 — High | Complete Shorts filtering | 🟨 Home only | Extend the existing option to relevant search, channel and feed results. |
-| 4 — Medium | Video statistics | ⬜ Not ported | Helps diagnose buffering, resolution, bitrate and dropped frames on a Shield. |
-| 5 — Medium | Startup destination | ⬜ Not ported | Let users open directly on their preferred TV destination. |
-| 6 — Medium | Hide unplayable Premium cards / upsells | ⬜ Not ported | Optional browsing cleanup, subject to what the TV interface actually exposes. |
-| 7 — Assess first | Keep screen awake while paused | 🔎 Native behavior unverified | Confirm existing TV behavior before adding another patch. |
-| Alongside new features | Expand TV settings coverage | 🟨 Four playback controls available | Add controls as the corresponding features are implemented; Home/privacy choices remain patch-time. |
+| 1 — High | Stream retry/recovery | ⬜ Needs TV assessment | Check native retry first, then improve recovery at the same playback position if needed. |
+| 2 — High | Complete Shorts filtering | 🟨 Home only | Extend the existing option to relevant search, channel and feed results. |
+| 3 — Medium | Video statistics | ⬜ Not ported | Helps diagnose buffering, resolution, bitrate and dropped frames on a Shield. |
+| 4 — Medium | Startup destination | ⬜ Not ported | Let users open directly on their preferred TV destination. |
+| 5 — Medium | Hide unplayable Premium cards / upsells | ⬜ Not ported | Optional browsing cleanup, subject to what the TV interface actually exposes. |
+| 6 — Assess first | Keep screen awake while paused | 🔎 Native behavior unverified | Confirm existing TV behavior before adding another patch. |
+| Alongside new features | Expand TV settings coverage | 🟨 Playback, timer and filtering available | Add controls as the corresponding features are implemented; Home/privacy choices remain patch-time. |
 
 Boosted filtering beyond Home is now available as an opt-in patch. It preserves
 server paging keys, including when filtering leaves a page empty. Physical TV and

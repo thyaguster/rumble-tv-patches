@@ -3,40 +3,49 @@ Android TV 2.12.1 (build 10202)**. Prepared with OpenAI Codex; credit to
 [Jordan Woodson and Lurk contributors](https://github.com/jordanwoodson/lurk-morphe-patches).
 Independently maintained and experimental; not an official Lurk release.
 
-This update adds **Hide boosted videos in other feeds**, an optional patch for
-paged search, channel, category, subscription, live and library video lists,
-plus related-video lists. It removes entries carrying the app's boosted-video
-metadata while preserving ordinary video, channel and playlist entries.
-Other promotion formats are not covered. The existing Home filter remains separate.
+This update adds two optional TV patches:
 
-Filtering happens after the app calculates paging keys from the original response.
-An all-promoted page can become empty while retaining its next-page key. Native
-placeholder counts and video tracking indices remain unchanged; input lists are
-not mutated. The option is selected when patching, with no runtime settings toggle.
+- **Sleep timer**: start, inspect or cancel an elapsed-time timer in TV patch
+  settings. Choices are 1, 5, 10, 15, 30, 45, 60, 90 or 120 minutes. Expiry pauses
+  the native TV player through its normal controls path. Time continues during
+  manual pauses and video changes; the timer is Off after process restart/update.
+  It does not resume playback, power off the TV or control a cast receiver.
+- **Hide streams**: exact channel/category names and literal title/tag keywords,
+  ignoring case. Rules are comma/newline separated, start empty and persist locally.
+  Applies to Home, related and paged video lists, including channel/library pages.
+  Non-video cards pass through. All-hidden pages retain their server next keys.
+  Cached cards require a list reload or app restart before changes appear.
 
-The bundle now offers **14 patches**. The original **10 selected by default** are
-unchanged. Explicitly enable **Hide boosted videos in other feeds** in Morphe to
-try it. Existing optional Fill screen, related-row hiding and TV settings remain
-available. Earlier releases and locally tested APKs are preserved.
+Both automatically include **TV patch settings**. The bundle offers **16 patches**;
+its original **10 selected by default** remain unchanged. Restore patch defaults
+now also clears stream rules and cancels the timer, preserving native settings,
+saved speed and resume data. Previous releases remain available.
 
-Validation: Gradle build, Android API check and all four existing host suites
-passed. Fingerprint validation passed for the default ten, defaults plus the new
-filter, all fourteen patches, and the new filter selected alone. An Android 16
-ART probe passed 29 assertions against actual patched DEX in all three selections
-that include the filter: mixed/null/unknown entries, DTO/domain/search-wrapper
-boost metadata, both Page constructors, all-promoted pages retaining next keys,
-placeholder counts, native count validation and related getters. Emulator smoke
-checks covered online search, video playback and scrolling Live results.
+Reviewed upstream Lurk 1.31.1's newer Rumble ad-filtering changes. The newer mobile
+HomeSectionDto.items field is absent from TV 2.12.1; this port already filters its
+initial video list and deferred Home video list. Added an Android Home regression
+check. This does not claim coverage of every advertising format. The upstream
+casting sleep-timer fix is for playback cast from mobile, not this native TV app.
+The comparison table now covers upstream's 51 Rumble patches; inherited mobile
+source is not merged or published as a new mobile build.
 
-The promoted cases use deterministic fixtures. Real signed-in subscription/library
-feeds, every category/channel combination, physical Shield behavior and older
-Android versions still need user testing. This is not a claim that every ad format
-is blocked. Existing settings/playback behavior was covered in the earlier release;
-this change does not add new player-control hooks.
+Build, Android API checks, host tests, fingerprint checks and runtime validation
+are recorded in the TV README. All sixteen, defaults-only and each new patch
+selected alone passed fingerprint checks. Android DEX probes passed 33 boosted
+filter assertions and 19 stream-rule assertions (also on filters-only). The
+five host suites passed. In an Android 16 emulator, a one-minute timer paused
+actual playback at 0:19 and it stayed paused; manual Play resumed it. D-pad
+timer start and reset worked. A saved channel rule survived restart and removed
+that channel's Home card while other channels remained; Clear/reset worked.
+A timer-only build showed only its controls. Same-key rollback to dev.7 succeeded
+without uninstalling and restored its earlier settings page.
+Physical Shield, older Android versions and real
+signed-in feeds still need user testing. These are experimental fixed-version
+adaptations with different settings, timer semantics and filtering scope.
 
 [TV integration notes](https://github.com/thyaguster/rumble-tv-patches/blob/dev/rumble-tv/PORTING.md)
 and the [status table](https://github.com/thyaguster/rumble-tv-patches#tv-port-status)
-describe coverage and test limits. Source retains GPL-3.0 and upstream notices.
+provide details. Source retains GPL-3.0 and upstream notices.
 
 Refresh the GitHub source `thyaguster/rumble-tv-patches` in Morphe, enabling prereleases
 if needed, or import the `.mpp` manually. Use the complete original TV APKM. This

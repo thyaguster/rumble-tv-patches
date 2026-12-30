@@ -15,7 +15,7 @@ private const val VIEW = "Landroid/view/View;"
 val tvPatchSettings = patch(
     name = "TV patch settings",
     description = "Adds a remote-friendly settings screen at the top of the TV Settings sidebar. " +
-        "Configures installed quality, skip-interval, Fill screen and related-row patches on this device. " +
+        "Configures installed playback, sleep-timer and stream-filter patches on this device. " +
         "Optional; other patch choices remain unchanged.",
     default = false,
 ) {

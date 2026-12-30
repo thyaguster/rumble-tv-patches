@@ -1,11 +1,11 @@
 # TV port coverage and priorities
 
-This compares TV release **1.1.0-dev.7** for **2.12.1 / 10202** with the inherited
-upstream **Rumble 3.26.0 snapshot (45 patches)**. It is not a claim that upstream
-has no newer features. The fork contains 14 TV patches, with the original ten
-selected by default; Fill screen, Hide related-video row, TV patch settings
-and Hide boosted videos in other feeds
-are opt-in.
+This compares TV release **1.1.0-dev.8** for **2.12.1 / 10202** with upstream's
+**Rumble 3.26.0 catalog (51 patches, Lurk 1.31.1)**, reviewed on 2026-12-30.
+The inherited mobile source remains the older snapshot; these are TV adaptations,
+not an upstream merge. The fork contains 16 TV patches, with the original ten
+selected by default. Fill screen, related-row hiding, TV settings, other-feed
+boosted filtering, Sleep timer and Hide streams are opt-in.
 
 Statuses describe behavior, not a line-by-line port. The TV app has different
 methods, controls and layouts. Keep the AI-assistance disclosure, upstream credit
@@ -18,10 +18,10 @@ work, favor everyday TV usefulness, remote usability and a clear testable benefi
 Verify native TV behavior before duplicating a mobile patch. A proposed priority
 does not promise a release date or establish that a feature is feasible.
 
-The first TV settings surface is now implemented for quality, skip interval,
-Fill screen and the related-video row. It is infrastructure rather than one of
-the 45 public upstream entries. Extend it alongside new features; Home/privacy
-options remain patch-time.
+TV settings cover quality, skip interval, Fill screen, the related-video row,
+an elapsed-time sleep timer and stream-filter rules. The settings surface itself
+is infrastructure rather than one of the 51 public upstream entries. Extend it
+alongside new features; Home/privacy options remain patch-time.
 
 Boosted filtering beyond Home is implemented as an optional patch for paged video
 lists and related lists. It retains server next-page keys; real signed-in feeds
@@ -29,18 +29,17 @@ and physical TV behavior still need user testing.
 
 The next work is:
 
-1. **Sleep timer.** Make it easy to start, inspect and cancel with the remote.
-2. **Stream retry/recovery.** Assess native retry first; improve recovery only
+1. **Stream retry/recovery.** Assess native retry first; improve recovery only
    where it adds value, preserving playback position where possible.
-3. **Complete Shorts filtering.** Home is covered; assess search, channels and
+2. **Complete Shorts filtering.** Home is covered; assess search, channels and
    other video lists while preserving normal video results.
-4. **Video statistics.** Useful when diagnosing buffering, quality and decoding
+3. **Video statistics.** Useful when diagnosing buffering, quality and decoding
    problems on a Shield.
-5. **Startup destination.** Adapt to TV destinations rather than copying the
+4. **Startup destination.** Adapt to TV destinations rather than copying the
    mobile navigation tabs.
-6. **Unplayable-content and upsell filters.** Assess which cards/prompts actually
+5. **Unplayable-content and upsell filters.** Assess which cards/prompts actually
    appear in the TV build, then offer optional cleanup.
-7. **Paused-screen behavior.** Confirm whether the native app already keeps the
+6. **Paused-screen behavior.** Confirm whether the native app already keeps the
    screen awake before implementing a change.
 
 Chat features depend on confirming a usable TV chat surface. Touch/foldable
@@ -59,7 +58,13 @@ below groups useful remaining work before lower-priority or phone-specific work.
 
 | Upstream Rumble patch | TV status | Remaining priority | Coverage / reason |
 | --- | --- | --- | --- |
-| Sleep timer | ⬜ Not ported | High | Needs a remote-friendly timer control and playback-lifecycle tests. |
+| Sleep timer | 🟨 Optional / partial | Later refinement | Native TV pause after 1–120 elapsed minutes, remote start/cancel/status. Keeps counting during manual pauses and resets after process restart; upstream playback-time/casting behavior is not reproduced. |
+| Hide streams | ✅ Optional TV equivalent | Done | Exact channel/category names and literal title/tag keywords, ignoring case. Applies to Home/related/paged video lists including channels/library; differs from upstream's channel/library exclusions. Keeps paging keys. |
+| My Feed list view | ⬜ Not ported | Later — assess layout | TV uses its own browsing layout; a list view needs a TV-specific design. |
+| Force landscape | ⬜ Not ported | Low — assess native behavior | Phone orientation hooks are not copied into the TV app. |
+| Hold for 2x speed | ⬜ Not ported | Low — remote design first | A hold gesture needs deliberate TV remote behavior before adapting it. |
+| Black video bars | ⬜ Not ported | Low | Assess the custom TV surface before adding a color option. |
+| App font | ⬜ Not ported | Low | Whole-app fonts/emoji changes follow playback and browsing features. |
 | Refresh stream | ⬜ Not ported | High — assess first | Check native Retry before adding a retry/resume shortcut. |
 | Hide Shorts | 🟨 Partial | High | Home section filtering exists; navigation, search, channels and other feeds are not covered by a full Shorts port. |
 | Show video stats | ⬜ Not ported | Medium | Useful playback diagnostics; no TV stats overlay yet. |

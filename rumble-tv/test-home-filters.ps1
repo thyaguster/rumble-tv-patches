@@ -5,6 +5,7 @@ $root = $PSScriptRoot
 $testDir = Join-Path $root 'build/home-filter-test'
 New-Item -ItemType Directory "$testDir/local/rumbletv" -Force | Out-Null
 $source = Get-Content "$root/extension/src/main/java/local/rumbletv/HomeFilters.java" -Raw
+$source = $source.Replace('StreamFilters.hidden(video)', 'false') # Separate policy has its own tests.
 $source = $source.Replace('return false; }', 'return ((Boolean) video).booleanValue(); }')
 $source = $source.Replace('sectionKind(Object section) { return "";', 'sectionKind(Object section) { return ((String[]) section)[0];')
 $source = $source.Replace('sectionTitle(Object section) { return "";', 'sectionTitle(Object section) { return ((String[]) section)[1];')

@@ -106,6 +106,37 @@ for users who want only the TV target, without the mobile bundle's dependencies.
 
 ## Validation to retain when integrating
 
+### December 30 review and new TV features
+
+Upstream's December 22 Home fix adds `HomeSectionDto.items` and claimed-list
+filtering on mobile 3.26.0. TV 2.12.1 has no `items` field: its `videos` getter is
+`l()List`, and the first of four claim CHECK_CAST List slots is the video list.
+These were already hooked. Retain the ART initial-Home regression and inspect the
+deferred hook; do not broaden the other three category/creator/playlist casts.
+
+Home and other-feed list hooks are now internal dependencies shared by boosted
+filtering and stream filtering. Each bridge is enabled by its own optional patch;
+selecting Hide streams alone does not silently enable boosted filtering. Internal
+patch vals must be initialized before same-file public vals reference them.
+
+`StreamFilters` uses fixed-version typed bridges for DTO Video and domain
+VideoEntity, unwrapping VideoSearchResult. Domain channel/title/tags/categories
+are `I:String`, `O:String`, `k0:List`, `l0:ArrayList`. Category title is
+VideoCategoryEntity.e or DTO VideoCategory.b(). DTO channel uses VideoSource.g(),
+the same name mapped to the domain channel. Null/unknown types pass through.
+Rules use the existing private preference file, default empty. The TV scope
+includes channel/library pages, unlike upstream. The shared Page hook keeps keys.
+
+`SleepTimer` binds the native player at `player/e.n0()V` (play) and unbinds that
+same instance at `X()V` (reset). A weak reference avoids retaining it; a stale
+reset cannot clear a newer player. Expiry runs on the main Handler and calls
+`O()V`, the native pause-by-controls entry, including countdown handling. The
+timer counts elapsedRealtime across manual pauses; it is not upstream's playback
+time counter. It is intentionally process-local, Off initially, with no cast,
+power-off, background-service or reboot scheduling. Reset clears timer/rules too.
+Never add resume or seek calls to expiry. Keep both new patches optional and
+their dependency on TV settings explicit.
+
 Other-feed boosted filtering is a separate opt-in patch. `FeedFilters` recognizes
 `VideoEntity.R0:BoostedEntity`, `VideoSearchResult.getVideoEntity()` and the DTO
 `Video.d():Boosted`; unknown/null entries pass through. Paged feeds converge on

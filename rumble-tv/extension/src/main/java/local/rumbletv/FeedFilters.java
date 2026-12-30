@@ -14,7 +14,7 @@ public final class FeedFilters {
         ArrayList<Object> kept = null;
         for (int i = 0; i < items.size(); i++) {
             Object item = items.get(i);
-            if (isBoosted(item)) {
+            if (isBoosted(item) || StreamFilters.hidden(item)) {
                 if (kept == null) {
                     kept = new ArrayList<>(items.size());
                     kept.addAll(items.subList(0, i));

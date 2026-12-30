@@ -14,8 +14,9 @@ package android.content;
 public interface SharedPreferences {
  boolean getBoolean(String key, boolean fallback);
  int getInt(String key, int fallback);
+ String getString(String key, String fallback);
  Editor edit();
- interface Editor { Editor putBoolean(String key, boolean value); Editor putInt(String key, int value); Editor clear(); void apply(); }
+ interface Editor { Editor putBoolean(String key, boolean value); Editor putInt(String key, int value); Editor putString(String key, String value); Editor clear(); void apply(); }
 }
 '@
  'local/rumbletv/TestState.java'='package local.rumbletv; public class TestState { public static boolean installed; }'
@@ -40,9 +41,11 @@ public class RuntimeSettingsTest {
   Map<String,Object> data=new HashMap<>();
   public boolean getBoolean(String k,boolean d) { return data.containsKey(k)?(Boolean)data.get(k):d; }
   public int getInt(String k,int d) { return data.containsKey(k)?(Integer)data.get(k):d; }
+  public String getString(String k,String d) { return data.containsKey(k)?(String)data.get(k):d; }
   public Editor edit() { return this; }
   public Editor putBoolean(String k,boolean v) { data.put(k,v); return this; }
   public Editor putInt(String k,int v) { data.put(k,v); return this; }
+  public Editor putString(String k,String v) { data.put(k,v); return this; }
   public Editor clear() { data.clear(); return this; }
   public void apply() {}
  }
@@ -59,9 +62,15 @@ public class RuntimeSettingsTest {
   App app=new App(); RuntimeSettings.initialize(app);
   RuntimeSettings.setInt(RuntimeSettings.SKIP,10); RuntimeSettings.setInt(RuntimeSettings.QUALITY,480);
   RuntimeSettings.setBoolean(RuntimeSettings.FILL,false); RuntimeSettings.setBoolean(RuntimeSettings.RELATED,false);
+  RuntimeSettings.setText("hidden_channels", "Example");
+  check(RuntimeSettings.text("hidden_channels").isEmpty());
   check(RuntimeSettings.skipMillis()==15000 && RuntimeSettings.qualityHeight()==720);
   check(RuntimeSettings.fillScreenEnabled() && RuntimeSettings.hideRelatedEnabled());
   TestState.installed=true;
+  RuntimeSettings.setText("hidden_channels", "Example, Another");
+  check(RuntimeSettings.text("hidden_channels").equals("Example, Another"));
+  app.prefs.data.put("hidden_channels", 7);
+  check(RuntimeSettings.text("hidden_channels").isEmpty());
   check(RuntimeSettings.skipMillis()==10000 && RuntimeSettings.qualityHeight()==480);
   check(!RuntimeSettings.fillScreenEnabled() && !RuntimeSettings.hideRelatedEnabled());
   RuntimeSettings.initialize(app);

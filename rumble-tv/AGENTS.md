@@ -19,6 +19,11 @@ APKM. Never commit APKs, signing keys, emulator data or decompiled app code.
 For other-feed filtering, also run `test-feed-filters-art.ps1 -Apk <patched.apk>
 -Serial <development-emulator>` with the new optional patch selected. It checks
 actual DEX type bridges, mixed lists, empty-page next keys and related getters.
+For Sleep timer and Hide streams, run `test-sleep-timer.ps1` plus the ART script
+with `-Probe FilterRulesProbe` on a build including Hide streams. Preserve the
+original default selection and test each new patch independently. Verify actual
+timer expiry and remote rule entry on Android; host scheduling fixtures are not
+evidence that the native pause bridge works.
 
 Inherited mobile publishing jobs are gated to the upstream repository. Document
 any TV release process explicitly rather than invoking mobile release automation.

@@ -14,10 +14,24 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.EditText;
+import android.text.InputFilter;
+import android.text.InputType;
+import android.os.Handler;
 
 /** Framework-only Activity: all controls work with D-pad and OK/Back. */
 public final class TvPatchSettingsActivity extends Activity {
     private LinearLayout options;
+    private Button timer;
+    private final Handler refreshHandler = new Handler(android.os.Looper.getMainLooper());
+    private final Runnable refresh = new Runnable() {
+        @Override public void run() {
+            if (timer != null) timer.setText("Sleep timer: " + SleepTimer.status());
+            refreshHandler.postDelayed(this, 1000);
+        }
+    };
+    @Override public void onResume() { super.onResume(); if (RuntimeSettings.sleepAvailable()) refreshHandler.post(refresh); }
+    @Override public void onPause() { refreshHandler.removeCallbacks(refresh); super.onPause(); }
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
     public static void styleButton(Button button) {
@@ -95,14 +109,33 @@ public final class TvPatchSettingsActivity extends Activity {
                 related.setText("Hide related-video row: " + onOff(RuntimeSettings.hideRelatedEnabled()));
             });
         }
+        if (RuntimeSettings.sleepAvailable()) {
+            timer = button("Sleep timer: " + SleepTimer.status());
+            timer.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("Sleep timer")
+                    .setItems(new String[]{"Off / cancel timer", "1 minute", "5 minutes", "10 minutes", "15 minutes", "30 minutes", "45 minutes", "60 minutes", "90 minutes", "120 minutes"},
+                    (dialog, index) -> {
+                        if (index == 0) SleepTimer.cancel();
+                        else SleepTimer.start(new int[]{0,1,5,10,15,30,45,60,90,120}[index]);
+                        timer.setText("Sleep timer: " + SleepTimer.status());
+                    }).show());
+        }
+        if (RuntimeSettings.streamAvailable()) {
+            editRules("Hidden channels", StreamFilters.CHANNELS,
+                    "Exact channel display names, separated by commas or new lines.");
+            editRules("Hidden categories", StreamFilters.CATEGORIES,
+                    "Exact category names, separated by commas or new lines.");
+            editRules("Hidden title/tag keywords", StreamFilters.WORDS,
+                    "Literal words or phrases in titles/tags, separated by commas or new lines. Matching ignores case.");
+            options.addView(text("Filters apply when lists reload. Clear a list to stop using it.", 16, 0xffc7d4df));
+        }
         if (options.getChildCount() == 0) {
             options.addView(text("No playback controls are included in this build. Include the quality, remote skip, Fill screen or related-row patch to configure it here.", 18, Color.WHITE));
         } else {
             Button reset = button("Restore patch defaults");
             reset.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("Restore patch defaults?")
-                    .setMessage("Reset these playback options to the choices used when this app was patched.")
+                    .setMessage("Reset patch preferences, clear filter rules and cancel the sleep timer? Native settings and saved playback speed are preserved.")
                     .setNegativeButton("Cancel", null).setPositiveButton("Restore", (dialog, which) -> {
-                        RuntimeSettings.reset(); recreate();
+                        RuntimeSettings.reset(); SleepTimer.cancel(); recreate();
                     }).show());
         }
         Button done = button("Back to Rumble"); done.setOnClickListener(v -> finish());
@@ -111,6 +144,23 @@ public final class TvPatchSettingsActivity extends Activity {
             for (int i=0; i<options.getChildCount(); i++) {
                 View child=options.getChildAt(i); if (child.isFocusable()) { child.requestFocus(); break; }
             }
+        });
+    }
+    private void editRules(String title, String key, String help) {
+        Button rule = button(title + ": " + (RuntimeSettings.text(key).trim().isEmpty() ? "None" : "Configured"));
+        rule.setOnClickListener(v -> {
+            EditText input = new EditText(this);
+            input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+            input.setMinLines(2); input.setMaxLines(5);
+            input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(4000)});
+            input.setText(RuntimeSettings.text(key));
+            new AlertDialog.Builder(this).setTitle(title).setMessage(help).setView(input)
+                    .setNegativeButton("Cancel", null).setNeutralButton("Clear", (dialog, which) -> {
+                        RuntimeSettings.setText(key, ""); rule.setText(title + ": None");
+                    }).setPositiveButton("Save", (dialog, which) -> {
+                        String value = input.getText().toString().trim(); RuntimeSettings.setText(key, value);
+                        rule.setText(title + ": " + (value.isEmpty() ? "None" : "Configured"));
+                    }).show();
         });
     }
     private void choose(String title, int[] values, String[] labels, int current, String key, Button button, String prefix) {

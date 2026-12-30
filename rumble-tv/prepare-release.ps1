@@ -7,8 +7,8 @@ $version = [regex]::Match($properties, '(?m)^version\s*=\s*(\S+)').Groups[1].Val
 if (!$version) { throw 'Missing TV version' }
 $catalogPath = Join-Path $PSScriptRoot 'patches-list.json'
 $catalog = Get-Content $catalogPath -Raw | ConvertFrom-Json
-if ($catalog.version -ne $version -or $catalog.patches.Count -ne 14) {
-    throw 'Build generatePatchesList for the current fourteen-patch TV bundle first'
+if ($catalog.version -ne $version -or $catalog.patches.Count -ne 16) {
+    throw 'Build generatePatchesList for the current sixteen-patch TV bundle first'
 }
 if (@($catalog.patches | Where-Object default).Count -ne 10) { throw 'The original ten-patch default selection must remain unchanged' }
 foreach ($patch in $catalog.patches) {
@@ -21,7 +21,7 @@ foreach ($patch in $catalog.patches) {
         throw "Unexpected target in $($patch.name)"
     }
 }
-foreach ($optionalName in @('Fill screen', 'Hide related-video row', 'TV patch settings', 'Hide boosted videos in other feeds')) {
+foreach ($optionalName in @('Fill screen', 'Hide related-video row', 'TV patch settings', 'Hide boosted videos in other feeds', 'Sleep timer', 'Hide streams')) {
     $optional = @($catalog.patches | Where-Object name -eq $optionalName)
     if ($optional.Count -ne 1 -or $optional[0].default) {
         throw "$optionalName must be optional and unselected by default"

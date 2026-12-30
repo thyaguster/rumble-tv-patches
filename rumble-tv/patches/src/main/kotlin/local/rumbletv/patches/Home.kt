@@ -11,28 +11,9 @@ private const val FILTERS = "Llocal/rumbletv/HomeFilters;"
 private const val SECTION = "Lcom/rumble/network/dto/home/HomeSectionDto;"
 private const val LIST = "Ljava/util/List;"
 
-@Suppress("unused")
-val hideBoostedHomeVideos = patch(
-    name = "Hide boosted Home videos",
-    description = "Removes promoted video cards from Home, including sections loaded while scrolling. " +
-        "Does not filter ordinary recommendations or search results.",
-) {
-    compatibleWith(rumbleTv)
+internal val homeVideoLists = patch {
     dependsOn(extensionPatch)
     execute {
-        val dto = "Lcom/rumble/network/dto/video/Video;"
-        target(dto, "d", "Lcom/rumble/network/dto/video/Boosted;")
-        target(FILTERS, "isBoosted", "Z", OBJECT).addInstructions(0, """
-            check-cast p0, $dto
-            invoke-virtual { p0 }, $dto->d()Lcom/rumble/network/dto/video/Boosted;
-            move-result-object p0
-            if-eqz p0, :ordinary
-            const/4 p0, 0x1
-            return p0
-            :ordinary
-            const/4 p0, 0x0
-            return p0
-        """)
         val initial = target(SECTION, "l", LIST)
         val end = initial.implementation!!.instructions.indexOfLast { it.opcode == Opcode.RETURN_OBJECT }
         check(end >= 0)
@@ -52,6 +33,31 @@ val hideBoostedHomeVideos = patch(
         claim.addInstructions(index + 1, """
             invoke-static/range { v$register .. v$register }, $FILTERS->filterVideos($LIST)$LIST
             move-result-object v$register
+        """)
+    }
+}
+
+@Suppress("unused")
+val hideBoostedHomeVideos = patch(
+    name = "Hide boosted Home videos",
+    description = "Removes promoted video cards from Home, including sections loaded while scrolling. " +
+        "Does not filter ordinary recommendations or search results.",
+) {
+    compatibleWith(rumbleTv)
+    dependsOn(homeVideoLists)
+    execute {
+        val dto = "Lcom/rumble/network/dto/video/Video;"
+        target(dto, "d", "Lcom/rumble/network/dto/video/Boosted;")
+        target(FILTERS, "isBoosted", "Z", OBJECT).addInstructions(0, """
+            check-cast p0, $dto
+            invoke-virtual { p0 }, $dto->d()Lcom/rumble/network/dto/video/Boosted;
+            move-result-object p0
+            if-eqz p0, :ordinary
+            const/4 p0, 0x1
+            return p0
+            :ordinary
+            const/4 p0, 0x0
+            return p0
         """)
     }
 }

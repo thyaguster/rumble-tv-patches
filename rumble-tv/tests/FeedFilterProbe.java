@@ -88,6 +88,15 @@ public final class FeedFilterProbe {
         sameItems((List<?>) type(dto + "RelatedVideoData").getMethod("c").invoke(relatedData), organicDto);
         check(type(dto + "RelatedVideoData").getMethod("b").invoke(relatedData) == experiments,
             "experiments untouched");
+        if ((Boolean) type("local.rumbletv.HomeFilters").getMethod("isBoosted", Object.class).invoke(null, promotedDto)) {
+            Object section = fixture("com.rumble.network.dto.home.HomeSectionDto");
+            set(section, "videos", related);
+            Method home = section.getClass().getMethod("l");
+            sameItems((List<?>) home.invoke(section), organicDto);
+            check(related.size() == 2, "Home input not mutated");
+            set(section, "videos", Collections.singletonList(promotedDto));
+            check(((List<?>) home.invoke(section)).isEmpty(), "all-promoted Home section");
+        }
         System.out.println("FeedFilterProbe passed " + assertions + " assertions on actual patched DEX.");
     }
 }

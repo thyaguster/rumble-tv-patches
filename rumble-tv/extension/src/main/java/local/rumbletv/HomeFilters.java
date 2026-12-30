@@ -17,7 +17,7 @@ public final class HomeFilters {
         if (videos == null) return null;
         ArrayList<Object> kept = new ArrayList<>(videos.size());
         for (Object video : videos) {
-            if (video == null || !isBoosted(video)) kept.add(video);
+            if (video == null || (!isBoosted(video) && !StreamFilters.hidden(video))) kept.add(video);
         }
         return kept;
     }

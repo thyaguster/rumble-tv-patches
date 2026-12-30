@@ -2,7 +2,7 @@
 
 Unofficial **AI-assisted adaptation of selected Lurk patch behavior for Rumble
 Android TV 2.12.1 (build 10202)**, package `com.rumble.battles`.
-Compatible with Morphe. Current TV bundle: **1.1.0-dev.7**, experimental.
+Compatible with Morphe. Current TV bundle: **1.1.0-dev.8**, experimental.
 
 For upstream maintainers: [TV targets and integration notes](PORTING.md).
 For users and contributors: [port coverage and priorities](ROADMAP.md).
@@ -37,10 +37,12 @@ code are distributed here.
 | Hide Home sections | Hides rows by kind or exact title, ignoring case. Defaults to Shorts. Options accept comma-separated kinds/titles; empty options keep all rows. |
 | Fill screen | Optional, unselected by default. Uses the TV surface's existing zoom mode in landscape, cropping the edges. Preserves portrait layouts, PiP and existing non-Fit modes. |
 | Hide related-video row | Optional, unselected by default. Hides the player's Up Next thumbnail row and skips its remote focus target. Keeps named playlists, search and the underlying autoplay queue; the next-video countdown overlay remains. |
-| TV patch settings | Optional, unselected by default. Adds a remote-friendly settings screen at the top of the native Settings sidebar. Configures installed quality, remote skip, Fill screen and related-row patches on this device. |
+| TV patch settings | Optional, unselected by default. Adds a remote-friendly settings screen at the top of the native Settings sidebar. Configures installed playback options, sleep timer and stream rules on this device. |
+| Sleep timer | Optional. Automatically includes TV patch settings. Start/cancel a 1–120 minute elapsed-time timer that pauses native playback. Counts across pauses and video changes; Off initially and after process restart. |
+| Hide streams | Optional. Automatically includes TV patch settings. Channel/category names match exactly; title/tag keywords match literal substrings. Comma/newline-separated rules ignore case and start empty. Applies to Home/related/paged video lists, including channel/library pages; non-video cards pass through. |
 
 Each public patch can be selected independently. Patch-time options remain the
-defaults; the optional TV settings screen can override four playback options.
+defaults; TV settings can override four playback options and configure the two new features.
 This adaptation does not include Lurk's mobile settings screen. Its defaults and
 supported features differ from upstream.
 
@@ -64,11 +66,46 @@ Off in TV settings if desired. The normal ten-patch default selection is unchang
 
 Choices persist locally across restarts and same-key updates. Reopen playback
 after changing options; starting quality is applied when the next video starts.
-**Restore patch defaults** clears only these four runtime choices. It preserves
+**Restore patch defaults** clears playback overrides and stream rules, and cancels the timer. It preserves
 the separately saved playback speed, native app settings and local resume data.
 If the TV settings patch is omitted, patch-time defaults apply and saved runtime
 overrides are ignored. Home filters, privacy choices and other options remain
 patch-time settings for now.
+
+## Sleep timer and video filtering
+
+Select **Sleep timer** and/or **Hide streams** in Morphe. Their TV settings
+dependency is included automatically; the original ten default patches are unchanged.
+Open **Settings → TV patch settings** with the remote.
+
+The sleep timer offers Off, 1, 5, 10, 15, 30, 45, 60, 90 and 120 minutes, with a
+remaining-time display. It pauses the native TV player when elapsed time runs out.
+Time keeps counting during manual pauses and across video changes. It never
+starts/resumes playback, turns the TV off or controls a separate cast receiver.
+The timer is not persisted: force-stop, process death, restart or an app update
+cancels it. Replacing the timer starts a fresh duration. Back dismisses a choice
+dialog without changing the existing timer; Off cancels it.
+
+Filter rules start empty. Enter exact channel display names, exact category
+names, and/or literal words/phrases in video titles or tags. Separate entries
+with commas or new lines; matching ignores case and uses no regular expressions.
+Rules persist locally across restarts and same-key updates. Clear a rule list to
+disable that criterion. Filters apply when lists are loaded again: already cached
+cards may remain until navigation reloads them or the app is restarted. Restarting
+also cancels an active sleep timer. The TV port filters channel and library video
+pages too, unlike upstream's exclusions; playlist/channel cards themselves remain.
+Server next-page keys and counts are retained even for an all-hidden page.
+
+## Upstream review, 2026-12-30
+
+Reviewed Lurk 1.31.1's Rumble changes from December 22–23. The newer mobile
+HomeSectionDto.items field is absent from TV 2.12.1. This port already filters
+its initial videos getter and deferred claim video list; the review added an ART
+Home regression check rather than a speculative new hook. This is a fixed-version
+source review, not proof that every promotion format is covered. Mobile casting
+sleep-timer fixes do not supply a native TV timer automatically. The new TV timer
+and filters are independent implementations with the differences above. See
+[the 51-patch comparison](ROADMAP.md#complete-upstream-comparison).
 
 ## Build and use
 
@@ -85,7 +122,7 @@ From this directory:
 ```
 
 On Linux/macOS, use `bash ./gradlew buildAndroid --console=plain`.
-The output is `patches/build/libs/patches-1.1.0-dev.7.mpp`.
+The output is `patches/build/libs/patches-1.1.0-dev.8.mpp`.
 Import it as a local source in Morphe, or add the GitHub source `thyaguster/rumble-tv-patches` (enable prereleases if needed), then select the original TV APKM.
 Use this bundle on its own rather than combining it with mobile Rumble patches
 or an earlier TV bundle.
@@ -94,7 +131,7 @@ Example with Morphe Desktop's CLI, substituting paths to your files:
 
 ```powershell
 java -jar MORPHE_DESKTOP.jar patch ORIGINAL.apkm `
-  -p patches/build/libs/patches-1.1.0-dev.7.mpp `
+  -p patches/build/libs/patches-1.1.0-dev.8.mpp `
   -o RUMBLE_TV_PATCHED.apk --validate
 ```
 
@@ -109,7 +146,7 @@ Experimental; the TV baseline is under user testing on a Shield. Runtime checks
 used an isolated Android 16 emulator with ARM64 translation. They do not establish
 that every feature works on every TV.
 
-- Gradle build and Android API check passed. Current fingerprint validation covers the default ten, defaults plus other-feed filtering, all fourteen, and other-feed filtering selected independently. Earlier settings/quality/skip combinations also passed.
+- Gradle build and Android API check passed. Current fingerprint validation covers the default ten, all sixteen, Hide streams alone and Sleep timer alone (including their dependencies). Earlier settings/quality/skip and boosted-filter combinations also passed.
 - APK signature/alignment verified locally; each new Home filter also applied independently.
 - Verified Home loading, online search and video playback. Observed a real Boosted card disappear while adjacent ordinary videos remained.
 - A sections-only build hiding `Editor Picks` opened on Sports instead.
@@ -118,17 +155,24 @@ that every feature works on every TV.
 - Related-row emulator checks verified the same video before/after, repeated remote navigation, native Settings and autoplay advancing to another video at the end. Default-selection reinstall restored the row without clearing data.
 - TV settings checks verified D-pad entry, saved-choice focus, force-stop/update persistence, reset, and Back returning to Rumble. A saved 720p preference appeared in the native quality menu; a saved 10-second step moved paused playback from 0:29 to 0:39. A selective build hid controls for absent patches, and reinstalling dev.5 restored its native Settings page.
 
-- Other-feed filtering passed 29 assertions on actual patched DEX in Android, in default-plus-filter, filter-only and all-fourteen builds. Checks cover mixed lists, DTO/domain/search-wrapper flags, both Page constructors, all-promoted pages retaining next keys/counts and related getters. Search, playback and scrolling Live results also worked. Promoted fixtures establish filtering behavior; signed-in subscription/library feeds and physical TV checks remain needed.
+- Boosted filtering passed 33 assertions on actual patched DEX in the all-sixteen build, including initial Home. Stream rules passed 19 assertions in all-sixteen and filters-only builds: typed channel/category/title/tag matching, case, literal rules, mixed/null/unknown entries, Home/related lists, clearing rules and next keys for all-hidden pages. These are deterministic fixture checks; real signed-in feeds and physical TV behavior still need testing.
+- In Android 16, a one-minute timer paused real playback at 0:19; the position stayed fixed across repeated later checks, and manual Play resumed it. D-pad navigation selected/started a five-minute timer; restoring defaults canceled it. A channel rule entered through the dialog survived force-stop and removed that channel's initial Home card while other channels remained. Clear removed the rule, and reset showed all rule lists empty. Physical Shield keyboard behavior, signed-in lists and older Android remain unverified.
+- A timer-only build showed just the timer controls. Reinstalling the previous dev.7 APK with `install -r` succeeded and restored its four-control settings page without uninstalling. Old APKs/bundles remain archived; no physical device was changed.
 
 Run the host checks with PowerShell and JDK 21+: `./test-home-filters.ps1` and
 `./test-video-scaling.ps1`.
 Run `./test-player-ui.ps1` for the related-row policy and queue-preservation checks.
 Run `./test-runtime-settings.ps1` for preference defaults, opt-in isolation,
 stored/invalid values, Auto passthrough and reset behavior.
+Run `./test-sleep-timer.ps1` for elapsed deadlines, cancellation, timer replacement,
+player replacement/reset, expiry once, missing players and invalid input.
 Run `./test-feed-filters-art.ps1 -Apk PATH_TO_PATCHED_APK -Serial emulator-5580`
 for the optional other-feed patch's actual DEX checks (set `JAVA_HOME` and
 `ANDROID_HOME`; start a development emulator first). The probe does not install
 the app or access account data.
+Add `-Probe FilterRulesProbe` to check the Hide streams bridges and policies on
+an APK including that patch. Host scheduling/DTO fixtures do not verify native
+pause behavior; keep the Android playback checks when changing timer hooks.
 They run the production filtering loops with fixture implementations of the
 DTO/configuration bridges; they do not verify Android bytecode injection.
 The scaling tests supply minimal Android context fixtures and a fixture ZOOM

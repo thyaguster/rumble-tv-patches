@@ -1,6 +1,6 @@
 {
   "NOTE": "Generated from the TV MPP by rumble-tv's generatePatchesList task. Do not edit by hand.",
-  "version": "1.1.0-dev.7",
+  "version": "1.1.0-dev.8",
   "patches": [
     {
       "name": "Block video ads",
@@ -350,6 +350,37 @@
       "options": []
     },
     {
+      "name": "Hide streams",
+      "description": "Adds channel/category/title-or-tag filters to TV patch settings. Names match exactly, keywords match literal substrings, ignoring case. Empty initially. Applies to Home, related and paged video lists including channels/library; preserves paging keys.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.rumble.battles",
+          "name": "Rumble (Android TV)",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#84C840",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.12.1",
+              "versionCodes": {
+                "ARM64_V8A": 10202,
+                "ARMEABI_V7A": 10202,
+                "X86_64": 10202,
+                "X86": 10202
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Prefer local resume position",
       "description": "Uses the position saved on this device when resuming, including while signed out. Preserves restart-from-beginning and near-end handling.",
       "default": true,
@@ -477,8 +508,39 @@
       ]
     },
     {
+      "name": "Sleep timer",
+      "description": "Adds a timer in TV patch settings that pauses playback after 1 to 120 minutes. Counts elapsed time across pauses/video changes; does not resume playback. Off initially and after process restart.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.rumble.battles",
+          "name": "Rumble (Android TV)",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#84C840",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.12.1",
+              "versionCodes": {
+                "ARM64_V8A": 10202,
+                "ARMEABI_V7A": 10202,
+                "X86_64": 10202,
+                "X86": 10202
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "TV patch settings",
-      "description": "Adds a remote-friendly settings screen at the top of the TV Settings sidebar. Configures installed quality, skip-interval, Fill screen and related-row patches on this device. Optional; other patch choices remain unchanged.",
+      "description": "Adds a remote-friendly settings screen at the top of the TV Settings sidebar. Configures installed playback, sleep-timer and stream-filter patches on this device. Optional; other patch choices remain unchanged.",
       "default": false,
       "category": null,
       "compatiblePackages": [
